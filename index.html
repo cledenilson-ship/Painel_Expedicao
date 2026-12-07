@@ -177,7 +177,7 @@ label{display:grid;gap:5px;font-weight:650;min-width:0}select{width:100%;padding
 <section class="panel" id="unidades"><h2>Volume por unidade de destino</h2><p>Um objeto com mais de um destino aparece em cada destino registrado. A soma por destino pode superar o total de objetos distintos.</p><div class="scroll" id="porDestino"></div></section>
 <section class="panel" id="imagem">
 <h2>Imagem de expedição para WhatsApp</h2>
-<p>O boletim usa os filtros principais. Para somar vários dias, selecione o intervalo em De / Até no topo do painel.</p>
+<p>O boletim usa os filtros principais. Para somar vários dias, selecione De / Até no topo. PKTS inclui Packet Standard Importação identificado pelo serviço ou pela cesta.</p>
 <button class="primary" id="btnPng" type="button">Gerar tabela para WhatsApp</button>
 <p id="pngStatus" role="status"></p><div id="pngLinks"></div>
 </section>
@@ -563,18 +563,24 @@ function limparImagens() {
   el('pngStatus').textContent='';
 }
 
-function cestaTabela(cesta) {
-  const nome=normalizar(cesta);
+function ePacketStandard(valor) {
+  const nome=normalizar(valor || '').replace(/[^A-Z0-9]+/g,' ').trim();
+  return nome==='PKTS' || /^PACKET STANDAR?D(?: (?:IMPORTACAO|IMPOSTACAO|IMP))?$/.test(nome);
+}
+
+function cestaTabela(registro) {
+  const nome=normalizar(registro.cesta);
+  // O CSV pode registrar Packet Standard em PAC ou SEDEX na operação.
+  if (ePacketStandard(registro.servico) || ePacketStandard(registro.cesta)) return 'PKTS';
   if (nome==='SEDEX' || nome==='SDX') return 'SDX';
   if (nome==='PAC') return 'PAC';
-  if (nome==='PKTS' || nome==='PACKET STANDARD' || nome==='PACKET STANDARD IMPORTACAO') return 'PKTS';
   return 'Outras';
 }
 
 function adicionarResumo(grupo,r,somaDiaria) {
   const chave=somaDiaria?r.dia+'|'+r.item:r.item;
   grupo.itens.add(chave);
-  const cesta=cestaTabela(r.cesta);
+  const cesta=cestaTabela(r);
   if (!grupo.cestas.has(cesta)) grupo.cestas.set(cesta,new Set());
   grupo.cestas.get(cesta).add(chave);
 }
@@ -638,7 +644,7 @@ async function desenharImagem({linhas,colunas,total,grupos},legenda) {
     {titulo:g.origem,dados:g.total,altura:52},
     ...g.linhas.map(medir)
   ]):linhas.map(medir);
-  canvas.height=topo+52+linhasMedidas.reduce((acc,l)=>acc+l.altura,0)+104;
+  canvas.height=topo+52+linhasMedidas.reduce((acc,l)=>acc+l.altura,0)+133;
   function texto(valor,x,y,fonte,cor,alinhamento='left') {
     ctx.font=fonte;
     ctx.fillStyle=cor;
@@ -693,6 +699,7 @@ async function desenharImagem({linhas,colunas,total,grupos},legenda) {
   texto('Total do recorte',51,y+25,'bold 26px system-ui','#fff');
   numeros(total,y+25,'#fff');
   texto('Soma diária. Cada objeto é contado uma vez por dia no total do recorte.',38,y+77,'22px system-ui','#526d83');
+  texto('PKTS: Packet Standard Importação identificado pelo serviço ou pela cesta.',38,y+106,'22px system-ui','#526d83');
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Falha ao gerar PNG.')),'image/png'));
 }
 
