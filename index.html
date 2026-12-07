@@ -177,7 +177,7 @@ label{display:grid;gap:5px;font-weight:650;min-width:0}select{width:100%;padding
 <section class="panel" id="unidades"><h2>Volume por unidade de destino</h2><p>Um objeto com mais de um destino aparece em cada destino registrado. A soma por destino pode superar o total de objetos distintos.</p><div class="scroll" id="porDestino"></div></section>
 <section class="panel" id="imagem">
 <h2>Imagem de expedição para WhatsApp</h2>
-<p>Unidades de destino, objetos por cesta e total sem duplicação, conforme os filtros ativos.</p>
+<p>O boletim usa os filtros principais. Para somar vários dias, selecione o intervalo em De / Até no topo do painel.</p>
 <button class="primary" id="btnPng" type="button">Gerar tabela para WhatsApp</button>
 <p id="pngStatus" role="status"></p><div id="pngLinks"></div>
 </section>
@@ -571,20 +571,21 @@ function cestaTabela(cesta) {
   return 'Outras';
 }
 
-function adicionarResumo(grupo,r) {
-  grupo.itens.add(r.item);
+function adicionarResumo(grupo,r,somaDiaria) {
+  const chave=somaDiaria?r.dia+'|'+r.item:r.item;
+  grupo.itens.add(chave);
   const cesta=cestaTabela(r.cesta);
   if (!grupo.cestas.has(cesta)) grupo.cestas.set(cesta,new Set());
-  grupo.cestas.get(cesta).add(r.item);
+  grupo.cestas.get(cesta).add(chave);
 }
 
-function resumoUnidades(registros) {
+function resumoUnidades(registros,somaDiaria=false) {
   const unidades=new Map();
   const total={itens:new Set(),cestas:new Map()};
   for (const r of registros) {
     if (!unidades.has(r.destino)) unidades.set(r.destino,{itens:new Set(),cestas:new Map()});
-    adicionarResumo(unidades.get(r.destino),r);
-    adicionarResumo(total,r);
+    adicionarResumo(unidades.get(r.destino),r,somaDiaria);
+    adicionarResumo(total,r,somaDiaria);
   }
   const linhas=[...unidades].sort((a,b)=>b[1].itens.size-a[1].itens.size || a[0].localeCompare(b[0],'pt-BR'));
   const colunas=['SDX','PAC','PKTS'];
@@ -592,11 +593,11 @@ function resumoUnidades(registros) {
   return {linhas,colunas,total};
 }
 
-function resumoRotas(registros) {
-  const {colunas,total}=resumoUnidades(registros);
+function resumoRotas(registros,somaDiaria=false) {
+  const {colunas,total}=resumoUnidades(registros,somaDiaria);
   const grupos=Object.keys(rotas).flatMap(origem=>{
     const linhas=registros.filter(r=>r.grupoOrigem===origem);
-    return linhas.length?[{origem,...resumoUnidades(linhas)}]:[];
+    return linhas.length?[{origem,...resumoUnidades(linhas,somaDiaria)}]:[];
   });
   return {colunas,total,grupos};
 }
@@ -691,38 +692,50 @@ async function desenharImagem({linhas,colunas,total,grupos},legenda) {
   retangulo('#083a67',36,y,1008,50);
   texto('Total do recorte',51,y+25,'bold 26px system-ui','#fff');
   numeros(total,y+25,'#fff');
-  texto('Totais sem duplicação. Um objeto pode aparecer em mais de uma cesta ou destino.',38,y+77,'22px system-ui','#526d83');
+  texto('Soma diária. Cada objeto é contado uma vez por dia no total do recorte.',38,y+77,'22px system-ui','#526d83');
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Falha ao gerar PNG.')),'image/png'));
 }
 
 async function gerarImagens() {
   limparImagens();
   const revisao=revisaoImagem;
-  const registros=registrosVisiveis();
   const status=el('pngStatus');
-  if (!registros.length) { status.textContent='Nenhum objeto no recorte atual.'; return; }
+  if (consultaPendente) {
+    status.textContent='Aguarde o carregamento do período dos filtros principais.';
+    return;
+  }
+  const registros=registrosVisiveis();
+  if (!registros.length) {
+    const historico=el('statusHistorico');
+    status.textContent=historico.dataset.error==='true'?historico.textContent:'Nenhum objeto encontrado com os filtros principais.';
+    return;
+  }
   const dia=el('dia').value;
-  const rotulos=campos.filter(c=>c!=='dia' && el(c).value).map(c=>el(c).selectedOptions[0].textContent);
-  if (!el('situacao').value) rotulos.unshift('Todas as situações');
-  const datas=registros.reduce(([min,max],{dia:d})=>[d<min?d:min,d>max?d:max],[registros[0].dia,registros[0].dia]);
-  const dataBR=d=>d.split('-').reverse().join('/');
-  const periodo=dia?dataBR(dia):datas[0]===datas[1]?dataBR(datas[0]):datas.map(dataBR).join(' a ');
+  const inicio=dia || el('dataInicio').value;
+  const fim=dia || el('dataFim').value;
   const botao=el('btnPng');
   botao.disabled=true;
-  status.textContent='Gerando a tabela…';
+  status.textContent='Gerando a tabela do recorte selecionado…';
   try {
-    const resumo=el('rota').value?resumoRotas(registros):resumoUnidades(registros);
-    const blob=await desenharImagem(resumo,[periodo,...rotulos].join(' · '));
+    const rotulos=campos.filter(c=>c!=='dia' && el(c).value).map(c=>el(c).selectedOptions[0].textContent);
+    if (!el('situacao').value) rotulos.unshift('Todas as situações');
+    const datas=registros.reduce(([min,max],{dia:d})=>[d<min?d:min,d>max?d:max],[registros[0].dia,registros[0].dia]);
+    const [de,ate]=[inicio || datas[0],fim || datas[1]];
+    const dataBR=d=>d.split('-').reverse().join('/');
+    const periodo=de===ate?dataBR(de):dataBR(de)+' a '+dataBR(ate);
+    const dias=new Set(registros.map(r=>r.dia)).size;
+    const resumo=el('rota').value?resumoRotas(registros,true):resumoUnidades(registros,true);
+    const blob=await desenharImagem(resumo,[periodo,dias+' dia(s) com objetos no recorte',...rotulos].join(' · '));
     if (revisao!==revisaoImagem) return;
     const a=document.createElement('a');
     const url=URL.createObjectURL(blob);
     imagensGeradas.push(url);
     a.className='button';
     a.href=url;
-    a.download='Expedicao_'+(dia || 'periodo')+'.png';
+    a.download='Expedicao_'+de+(de===ate?'':'_a_'+ate)+'.png';
     a.textContent='Baixar tabela em PNG';
     el('pngLinks').append(a);
-    status.textContent='Tabela pronta para baixar e anexar no WhatsApp.';
+    status.textContent='Tabela de '+periodo+' pronta para baixar e anexar no WhatsApp.';
   } catch (erro) {
     if (revisao===revisaoImagem) status.textContent=erro.message;
   } finally { botao.disabled=false; }
@@ -859,10 +872,9 @@ el('limparBuscaObjeto').addEventListener('click',()=>{
   el('buscaObjeto').focus();
 });
 for (const campo of campos) el(campo).addEventListener('change',()=>{
-  if (campo==='dia' && !compartilhado) {
+  if (campo==='dia') {
     if (el('dia').value) { el('dataInicio').value=''; el('dataFim').value=''; el('avisoDatas').textContent=''; }
-    consultarHistorico();
-    return;
+    if (!compartilhado) { consultarHistorico(); return; }
   }
   if (campo==='rota' && el('rota').value) {
     el('grupoOrigem').value=el('rota').value==='ambas'?'':el('rota').value;
