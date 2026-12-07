@@ -156,12 +156,22 @@ label{display:grid;gap:5px;font-weight:650;min-width:0}select{width:100%;padding
 <section class="panel" id="rankingCentros">
 <h2>Ranking de expedição por centro</h2>
 <div class="filters">
-<label>Agrupar ranking<select id="tipoRanking"><option value="diario">Dia</option><option value="mensal">Mês</option></select></label>
-<label>Período do ranking<select id="periodoRanking"></select></label>
+<label>Agrupar ranking<select id="tipoRanking"><option value="diario">Dia</option><option value="mensal">Mês</option><option value="tudo">Tudo</option></select></label>
+<label>De<input type="date" id="inicioRanking"></label>
+<label>Até<input type="date" id="fimRanking"></label>
 </div>
-<p>Objetos finalizados, sem duplicação por centro no período. Este ranking usa o período selecionado aqui. A participação é calculada sobre a soma dos três centros.</p>
+<p>Objetos finalizados sem duplicação por centro em cada dia ou mês. As barras mostram o último período com dados de cada visão. A tabela traz todo o intervalo selecionado.</p>
 <p id="avisoRanking" role="status">Carregue os CSVs para consultar o ranking.</p>
-<div id="barrasCentros"></div><div class="scroll" id="tabelaCentros"></div>
+<div class="graf-evolucao" id="blocoRanking-diario" hidden>
+<h3>Ranking diário</h3><p id="tituloRanking-diario"></p>
+<div id="barrasRanking-diario"></div>
+<div class="scroll graf-periodo" id="tabelaRanking-diario" tabindex="0"></div>
+</div>
+<div class="graf-evolucao" id="blocoRanking-mensal" hidden>
+<h3>Ranking mensal</h3><p id="tituloRanking-mensal"></p>
+<div id="barrasRanking-mensal"></div>
+<div class="scroll graf-periodo" id="tabelaRanking-mensal" tabindex="0"></div>
+</div>
 </section>
 <section class="panel" id="resumo"><h2>Volume por origem</h2><div class="scroll" id="porOrigem"></div></section>
 <section class="panel" id="unidades"><h2>Volume por unidade de destino</h2><p>Um objeto com mais de um destino aparece em cada destino registrado. A soma por destino pode superar o total de objetos distintos.</p><div class="scroll" id="porDestino"></div></section>
@@ -1024,6 +1034,9 @@ async function limparDados() {
     consultaAtual++;
     consultaPendente=false;
     chavesHistorico=[];
+    periodoRankingInicializado=false;
+    el('inicioRanking').value='';
+    el('fimRanking').value='';
     opcoesRankingCentros();
     lotes.clear();
     el('statusHistorico').textContent='';
@@ -1128,22 +1141,46 @@ async function importar(evento) {
 
 const centrosRanking=new Map(principais.slice(0,3).map(nome=>[normalizar(nome),nome]));
 let revisaoRanking=0;
+let periodoRankingInicializado=false;
 
-function totalizarCentro(resumos,chave,registros) {
-  const [dia,origem]=JSON.parse(chave);
-  const resumo=resumos.get(centrosRanking.get(normalizar(origem)));
-  if (!resumo || !registros) return;
-  resumo.dias.add(dia);
-  for(const r of registros) {
-    if ((r.situacao || 'FINALIZADO')==='FINALIZADO') resumo.itens.add(r.item);
+function acumuladorRanking(tipos) {
+  const series=tipos.map(tipo=>({tipo,periodo:'',centros:null,grupos:[]}));
+  function fechar(serie) {
+    if (!serie.centros) return;
+    const centros=[...serie.centros].map(([nome,x])=>({nome,dias:x.dias.size,quantidade:x.itens.size}));
+    centros.sort((a,b)=>Number(b.dias>0)-Number(a.dias>0) || b.quantidade-a.quantidade || a.nome.localeCompare(b.nome,'pt-BR'));
+    serie.grupos.push({periodo:serie.periodo,centros});
+    serie.centros=null;
   }
+  return {
+    adicionar(chave,registros) {
+      const [dia,origem]=JSON.parse(chave);
+      const centro=centrosRanking.get(normalizar(origem));
+      if (!centro || !registros) return;
+      for (const serie of series) {
+        const periodo=serie.tipo==='mensal'?dia.slice(0,7):dia;
+        if (serie.periodo!==periodo) {
+          fechar(serie);
+          serie.periodo=periodo;
+          serie.centros=new Map([...centrosRanking.values()].map(nome=>[nome,{dias:new Set(),itens:new Set()}]));
+        }
+        const resumo=serie.centros.get(centro);
+        resumo.dias.add(dia);
+        for (const r of registros) if ((r.situacao || 'FINALIZADO')==='FINALIZADO') resumo.itens.add(r.item);
+      }
+    },
+    concluir() {
+      for (const serie of series) fechar(serie);
+      return series;
+    }
+  };
 }
 
-async function contarRanking(chaves,revisao) {
-  const resumos=new Map([...centrosRanking.values()].map(nome=>[nome,{dias:new Set(),itens:new Set()}]));
+async function contarRanking(chaves,tipos,revisao) {
+  const acumulador=acumuladorRanking(tipos);
   if (compartilhado) {
-    for(const chave of chaves) totalizarCentro(resumos,chave,lotes.get(chave));
-    return resumos;
+    for(const chave of chaves) acumulador.adicionar(chave,lotes.get(chave));
+    return acumulador.concluir();
   }
   const db=await abrirBanco();
   try {
@@ -1151,7 +1188,7 @@ async function contarRanking(chaves,revisao) {
       const tx=db.transaction('extracoes');
       const store=tx.objectStore('extracoes');
       let i=0;
-      tx.oncomplete=()=>resolve(resumos);
+      tx.oncomplete=()=>resolve(acumulador.concluir());
       tx.onabort=()=>reject(tx.error || Error('Consulta interrompida.'));
       function proxima() {
         if (revisao!==revisaoRanking || i>=chaves.length) return;
@@ -1159,7 +1196,7 @@ async function contarRanking(chaves,revisao) {
         const req=store.get(chave);
         req.onsuccess=()=>{
           if (revisao!==revisaoRanking) return;
-          totalizarCentro(resumos,chave,req.result?.[1]);
+          acumulador.adicionar(chave,req.result?.[1]);
           proxima();
         };
       }
@@ -1167,46 +1204,54 @@ async function contarRanking(chaves,revisao) {
     });
   } finally { db.close(); }
 }
-
+function exibirSerieRanking({tipo,grupos}) {
+  const ultimo=grupos.at(-1);
+  const total=grupo=>grupo.centros.reduce((s,x)=>s+x.quantidade,0);
+  el('tituloRanking-'+tipo).textContent='Barras de '+legendaPeriodo(ultimo.periodo,tipo);
+  barras('barrasRanking-'+tipo,ultimo.centros.filter(x=>x.dias).map(x=>[x.nome,x.quantidade]),total(ultimo));
+  const linhas=[...grupos].reverse().flatMap(grupo=>{
+    const soma=total(grupo);
+    return grupo.centros.map((x,i)=>[legendaPeriodo(grupo.periodo,tipo),x.dias?i+1:'—',x.nome,
+      x.dias?x.quantidade:'Sem dados',x.dias && soma?numeroPct.format(x.quantidade/soma):'—',x.dias]);
+  });
+  tabela('tabelaRanking-'+tipo,['Período','Posição','Origem','Objetos expedidos','Participação','Dias carregados'],linhas);
+  el('blocoRanking-'+tipo).hidden=false;
+}
 async function renderRankingCentros() {
   const revisao=++revisaoRanking;
-  const periodo=el('periodoRanking').value;
+  const tipo=el('tipoRanking').value;
+  const inicial=el('inicioRanking').value,final=el('fimRanking').value;
   const aviso=el('avisoRanking');
+  for(const t of ['diario','mensal']) el('blocoRanking-'+t).hidden=true;
+  if (inicial && final && inicial>final) {
+    aviso.textContent='A data inicial deve ser anterior ou igual à final.';
+    return;
+  }
   const chaves=chavesHistorico.filter(chave=>{
     const [dia,origem]=JSON.parse(chave);
-    return periodo && (periodo.length===7?dia.startsWith(periodo+'-'):dia===periodo) && centrosRanking.has(normalizar(origem));
-  });
-  el('barrasCentros').replaceChildren();
-  el('tabelaCentros').replaceChildren();
+    return (!inicial || dia>=inicial) && (!final || dia<=final) && centrosRanking.has(normalizar(origem));
+  }).sort();
   if (!chaves.length) { aviso.textContent='Nenhuma extração dos três centros no período.'; return; }
   aviso.textContent='Calculando o ranking…';
   try {
-    const resumos=await contarRanking(chaves,revisao);
+    const series=await contarRanking(chaves,tipo==='tudo'?['diario','mensal']:[tipo],revisao);
     if (revisao!==revisaoRanking) return;
-    const encontrados=[...resumos].filter(([,x])=>x.dias.size).sort((a,b)=>b[1].itens.size-a[1].itens.size || a[0].localeCompare(b[0],'pt-BR'));
-    const total=encontrados.reduce((s,[,x])=>s+x.itens.size,0);
-    barras('barrasCentros',encontrados.map(([nome,x])=>[nome,x.itens.size]),total);
-    const linhas=encontrados.map(([nome,x],i)=>[i+1,nome,x.itens.size,total?numeroPct.format(x.itens.size/total):'—',x.dias.size]);
-    for (const [nome,x] of resumos) if (!x.dias.size) linhas.push(['—',nome,'Sem dados','—',0]);
-    tabela('tabelaCentros',['Posição','Origem','Objetos expedidos','Participação','Dias carregados'],linhas);
-    aviso.textContent='';
+    for(const serie of series) if (serie.grupos.length) exibirSerieRanking(serie);
+    aviso.textContent=series.some(serie=>serie.grupos.length)?'':'Nenhuma extração dos três centros no período.';
   } catch (erro) {
     if (revisao===revisaoRanking) aviso.textContent=erro.message || 'Não foi possível calcular o ranking.';
   }
 }
-
 function opcoesRankingCentros() {
-  const mensal=el('tipoRanking').value==='mensal';
-  const seletor=el('periodoRanking');
-  const anterior=seletor.value;
-  const periodos=[...new Set(chavesHistorico.filter(chave=>centrosRanking.has(normalizar(JSON.parse(chave)[1])))
-    .map(chave=>diaDaChave(chave).slice(0,mensal?7:10)))].sort().reverse();
-  seletor.replaceChildren(...periodos.map(p=>new Option(legendaPeriodo(p,mensal?'mensal':'diario'),p)));
-  if (periodos.includes(anterior)) seletor.value=anterior;
+  if (!periodoRankingInicializado && chavesHistorico.length) {
+    const ultimaData=diaMaisRecente();
+    el('inicioRanking').value=ultimaData.slice(0,7)+'-01';
+    el('fimRanking').value=ultimaData;
+    periodoRankingInicializado=true;
+  }
   renderRankingCentros();
 }
-el('tipoRanking').addEventListener('change',opcoesRankingCentros);
-el('periodoRanking').addEventListener('change',renderRankingCentros);
+for (const id of ['tipoRanking','inicioRanking','fimRanking']) el(id).addEventListener('change',renderRankingCentros);
 
 function salvarPainel() {
   if (consultaPendente) { el('status').textContent='Aguarde o carregamento do período.'; return; }
@@ -1215,7 +1260,7 @@ function salvarPainel() {
     return;
   }
   const copia=modelo.cloneNode(true);
-  const filtros=Object.fromEntries([...campos,'dataInicio','dataFim','granularidade','servicoGrafico','situacaoOperacao','dimensao'].map(c=>[c,el(c).value]));
+  const filtros=Object.fromEntries([...campos,'dataInicio','dataFim','granularidade','servicoGrafico','situacaoOperacao','dimensao','tipoRanking','inicioRanking','fimRanking'].map(c=>[c,el(c).value]));
   filtros.buscaObjeto=buscaObjetoAtiva;
   const dados={data:new Date().toISOString(),lotes:[...lotes],filtros};
   copia.querySelector('#dadosCompartilhados').textContent=JSON.stringify(dados).replace(/</g,'\\u003c');
@@ -1234,6 +1279,10 @@ if (compartilhado) {
   document.querySelectorAll('[data-edicao]').forEach(e=>e.remove());
   lotes=new Map(compartilhado.lotes);
   chavesHistorico=[...lotes.keys()];
+  for (const c of ['tipoRanking','inicioRanking','fimRanking']) {
+    if (c in compartilhado.filtros) el(c).value=compartilhado.filtros[c];
+  }
+  periodoRankingInicializado='inicioRanking' in compartilhado.filtros;
   opcoesRankingCentros();
   atualizarVisao();
   for (const c of campos.filter(c=>c!=='destino')) {
