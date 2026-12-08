@@ -104,7 +104,7 @@ label{display:grid;gap:5px;font-weight:650;min-width:0}select{width:100%;padding
 </nav>
 <div class="ferramentas">
 <a class="button primary" href="#atualizar" data-edicao>Atualizar dados</a>
-<button type="button" id="btnSalvarLateral" data-edicao>Salvar painel atualizado</button>
+<button type="button" id="btnSalvarLateral">Salvar painel atualizado</button>
 <a class="button" href="#imagem">Imagem para WhatsApp</a>
 <button type="button" id="btnLimparDados" data-edicao>Limpar dados</button>
 </div>
@@ -139,6 +139,7 @@ label{display:grid;gap:5px;font-weight:650;min-width:0}select{width:100%;padding
 <details id="avisoArquivos" hidden><summary id="resumoArquivos">CSVs ignorados</summary><ul id="listaArquivos"></ul></details>
 </section>
 <p id="copiaInfo" hidden></p>
+<p id="statusCopia" role="status" hidden></p>
 <section class="panel" id="executivo">
 <h2>Visão executiva | Histórico consolidado</h2><p>Compare meses e anos sem carregar todas as leituras na memória. Consulta independente dos filtros operacionais abaixo.</p>
 <div class="filters"><label>De<input type="date" id="execInicio"></label><label>Até<input type="date" id="execFim"></label><label>Centro<select id="execCentro"><option value="">Todos</option><option>CTCE BELÉM</option><option>CTCE MARABÁ</option><option>CLI BELÉM</option><option>OUTROS</option></select></label><label>Cesta<select id="execCesta"><option value="">Todas</option><option>SDX</option><option>PAC</option><option>PKTS</option><option>Outras</option></select></label></div>
@@ -336,7 +337,8 @@ const dimensoes = {
 };
 const nomesSituacao={FINALIZADO:'Finalizado',PRIMEIRALEITURA:'Primeira leitura',PASSAGEMINTERNA:'Passagem interna','SEM SITUACAO':'Situação não informada'};
 const compartilhado = JSON.parse(document.getElementById('dadosCompartilhados').textContent);
-const modelo = compartilhado ? null : document.documentElement.cloneNode(true);
+const modelo = document.documentElement.cloneNode(true);
+modelo.querySelector('#dadosCompartilhados').textContent='null';
 const el = id => document.getElementById(id);
 const formato = new Intl.NumberFormat('pt-BR');
 let base = [];
@@ -1612,9 +1614,11 @@ function opcoesRankingCentros() {
 for (const id of ['tipoRanking','inicioRanking','fimRanking']) el(id).addEventListener('change',renderRankingCentros);
 
 function salvarPainel() {
-  if (consultaPendente) { el('status').textContent='Aguarde o carregamento do período.'; return; }
+  const status=el(compartilhado?'statusCopia':'status');
+  status.hidden=false;
+  if (consultaPendente) { status.textContent='Aguarde o carregamento do período.'; return; }
   if (!lotes.size) {
-    el('status').textContent='Carregue os dados antes de salvar o painel.';
+    status.textContent='Carregue os dados antes de salvar o painel.';
     return;
   }
   const copia=modelo.cloneNode(true);
@@ -1631,7 +1635,7 @@ function salvarPainel() {
   a.click();
   a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);
-  el('status').textContent='Cópia do período aberto salva para compartilhamento.';
+  status.textContent='Cópia do período aberto salva para compartilhamento.';
 }
 
 let execVersao=0, execLinhas=[];
@@ -1661,6 +1665,8 @@ async function executarExecutivo(){
 }
 el('execConsultar').onclick=executarExecutivo;el('execTudo').onclick=()=>{el('execInicio').value='';el('execFim').value='';executarExecutivo();};el('execCancelar').onclick=()=>{execVersao++;el('execProgresso').hidden=true;el('execCancelar').disabled=true;el('execStatus').textContent='Consulta cancelada.';};
 el('execCSV').onclick=()=>baixarArquivo('\uFEFF'+[execCab,...execLinhas].map(l=>l.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n'),'Expedicao_Consolidado.csv','text/csv;charset=utf-8');
+
+el('btnSalvarLateral').addEventListener('click',()=>{ menu(false); salvarPainel(); });
 
 if (compartilhado) {
   document.querySelectorAll('[data-edicao]').forEach(e=>e.remove());
@@ -1710,7 +1716,6 @@ listarExtracoes().then(async chaves=>{
   el('status').textContent='Armazenamento local indisponível. Abra o painel no navegador habitual para acessar e gravar o histórico.';
 }).finally(()=>bloquear(false));
   el('btnSalvar').addEventListener('click',salvarPainel);
-  el('btnSalvarLateral').addEventListener('click',()=>{ menu(false); salvarPainel(); });
   el('btnLimparDados').addEventListener('click',limparDados);
 }
 </script>
