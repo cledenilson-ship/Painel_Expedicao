@@ -892,6 +892,11 @@ async function desenharImagem({linhas,colunas,total,grupos},legenda) {
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Falha ao gerar PNG.')),'image/png'));
 }
 
+function legendaImagemWhatsApp(registros, periodo){
+  const rotulos=campos.filter(c=>c!=='dia' && el(c).value).map(c=>(el(c).selectedOptions?.[0]?.textContent || el(c).value).trim());
+  if(buscaObjetoAtiva && el('buscaObjeto').value.trim()) rotulos.push(el('buscaObjeto').value.trim());
+  return [periodo,new Set(registros.map(r=>r.dia)).size+' dia(s) com objetos no recortes',...new Set(rotulos)].join(' - ');
+}
 async function gerarImagens() {
   limparImagens();
   const revisao=revisaoImagem;
@@ -913,16 +918,12 @@ async function gerarImagens() {
   botao.disabled=true;
   status.textContent='Gerando a tabela do recorte selecionado…';
   try {
-    const rotulos=campos.filter(c=>c!=='dia' && el(c).value).map(c=>el(c).labels?.[0]?.textContent+': '+el(c).selectedOptions[0].textContent);
-    rotulos.unshift(legendaFiltrosAplicados(registros));
-    if (!el('situacao').value) rotulos.unshift('Todas as situações');
     const datas=registros.reduce(([min,max],{dia:d})=>[d<min?d:min,d>max?d:max],[registros[0].dia,registros[0].dia]);
     const [de,ate]=[inicio || datas[0],fim || datas[1]];
     const dataBR=d=>d.split('-').reverse().join('/');
     const periodo=de===ate?dataBR(de):dataBR(de)+' a '+dataBR(ate);
-    const dias=new Set(registros.map(r=>r.dia)).size;
     const resumo=el('rota').value?resumoRotas(registros,true):resumoUnidades(registros,true);
-    const blob=await desenharImagem(resumo,[periodo,dias+' dia(s) com objetos no recorte',...rotulos].join(' · '));
+    const blob=await desenharImagem(resumo,legendaImagemWhatsApp(registros,periodo));
     if (revisao!==revisaoImagem) return;
     const a=document.createElement('a');
     const url=URL.createObjectURL(blob);
@@ -996,7 +997,7 @@ async function gerarImagemServico(){
  if(consultaPendente){status.textContent='Aguarde o carregamento do período dos filtros principais.';return;}
  if(!registros.length){status.textContent='Nenhum objeto encontrado com os filtros principais.';return;}
  botao.disabled=true;status.textContent='Preparando imagem por tipo de serviço…';
- try{const [min,max]=registros.reduce(([a,b],r)=>[r.dia<a?r.dia:a,r.dia>b?r.dia:b],[registros[0].dia,registros[0].dia]);const periodo=min===max?min.split('-').reverse().join('/'):min.split('-').reverse().join('/')+' a '+max.split('-').reverse().join('/');const resumo=resumoPorTipoServico(registros);const blob=await desenharImagemServico(resumo,periodo+' · '+new Set(registros.map(r=>r.dia)).size+' dia(s) com objetos · '+legendaFiltrosAplicados(registros));const a=document.createElement('a'),url=URL.createObjectURL(blob);imagensGeradas.push(url);a.className='button';a.href=url;a.download='Expedicao_por_servico_'+min+(min===max?'':'_a_'+max)+'.png';a.textContent='Baixar imagem por serviço';el('pngServicoLinks').replaceChildren(a);status.textContent='Imagem por tipo de serviço pronta para WhatsApp.';}catch(e){status.textContent=e.message;}finally{botao.disabled=false;}
+ try{const [min,max]=registros.reduce(([a,b],r)=>[r.dia<a?r.dia:a,r.dia>b?r.dia:b],[registros[0].dia,registros[0].dia]);const dia=el('dia').value;const de=dia||el('dataInicio').value||min,ate=dia||el('dataFim').value||max;const dataBR=d=>d.split('-').reverse().join('/');const periodo=de===ate?dataBR(de):dataBR(de)+' a '+dataBR(ate);const resumo=resumoPorTipoServico(registros);const blob=await desenharImagemServico(resumo,legendaImagemWhatsApp(registros,periodo));const a=document.createElement('a'),url=URL.createObjectURL(blob);imagensGeradas.push(url);a.className='button';a.href=url;a.download='Expedicao_por_servico_'+min+(min===max?'':'_a_'+max)+'.png';a.textContent='Baixar imagem por serviço';el('pngServicoLinks').replaceChildren(a);status.textContent='Imagem por tipo de serviço pronta para WhatsApp.';}catch(e){status.textContent=e.message;}finally{botao.disabled=false;}
 }
 el('btnPngServico').addEventListener('click',gerarImagemServico);
 const numeroPct=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
