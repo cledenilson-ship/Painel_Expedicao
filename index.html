@@ -252,21 +252,23 @@ label{display:grid;gap:5px;font-weight:650;min-width:0}select{width:100%;padding
 <section class="panel" id="visuais">
 <h2>Galeria de gráficos operacionais</h2>
 <p>Uma coleção de tendências e formatos analíticos. Todos os gráficos abaixo usam o recorte atual e o serviço escolhido no controle “Serviço no gráfico e no ranking”. Passe o mouse sobre pontos e células para ver valores quando disponível.</p>
+<div class="import-actions"><button class="primary" type="button" id="btnGaleriaCompletaWhatsApp">Baixar galeria completa para WhatsApp (PNG)</button><button type="button" id="btnGaleriaWhatsApp">Baixar os 14 gráficos para WhatsApp (ZIP)</button></div>
+<p id="galeriaWhatsAppStatus" role="status" aria-live="polite"></p>
 <div class="chart-grid">
-<figure class="chart-card"><figcaption><h3>Linha diária · objetos distintos</h3><p>Ritmo diário de expedição.</p></figcaption><div id="grafLinhaDia" class="chart-host"></div></figure>
-<figure class="chart-card"><figcaption><h3>Linha semanal · objetos distintos</h3><p>Compara o volume por semana, iniciada na segunda-feira.</p></figcaption><div id="grafLinhaSemana" class="chart-host"></div></figure>
-<figure class="chart-card"><figcaption><h3>Linha mensal · objetos distintos</h3><p>Visão de tendência por mês.</p></figcaption><div id="grafLinhaMes" class="chart-host"></div></figure>
-<figure class="chart-card"><figcaption><h3>Linhas por origem</h3><p>Compara a evolução diária dos principais centros.</p></figcaption><div id="grafLinhaOrigem" class="chart-host"></div></figure>
-<figure class="chart-card"><figcaption><h3>Linhas por serviço</h3><p>Até quatro serviços com maior volume no recorte.</p></figcaption><div id="grafLinhaServico" class="chart-host"></div></figure>
-<figure class="chart-card"><figcaption><h3>Linha acumulada</h3><p>Soma progressiva dos objetos distintos por dia.</p></figcaption><div id="grafLinhaAcumulado" class="chart-host"></div></figure>
-<figure class="chart-card"><figcaption><h3>Linha de leituras e objetos</h3><p>Ajuda a perceber a diferença entre leituras e itens únicos.</p></figcaption><div id="grafLinhaLeituras" class="chart-host"></div></figure>
-<figure class="chart-card"><figcaption><h3>Linha de leituras repetidas</h3><p>Percentual diário de leituras excedentes no total de leituras.</p></figcaption><div id="grafLinhaRepetidas" class="chart-host"></div></figure>
-<figure class="chart-card"><figcaption><h3>Linha por dia da semana</h3><p>Volume total agrupado de segunda a domingo.</p></figcaption><div id="grafLinhaSemanaDia" class="chart-host"></div></figure>
-<figure class="chart-card"><figcaption><h3>Rosca · participação por serviço</h3><p>Composição dos objetos distintos no recorte.</p></figcaption><div id="grafRoscaServico" class="chart-host"></div></figure>
-<figure class="chart-card"><figcaption><h3>Barras empilhadas · origem e serviço</h3><p>Compara a composição de serviços entre origens.</p></figcaption><div id="grafEmpilhadoOrigem" class="chart-host"></div></figure>
-<figure class="chart-card"><figcaption><h3>Pareto · destinos</h3><p>Barras ordenadas e linha acumulada indicam onde se concentra o volume.</p></figcaption><div id="grafParetoDestino" class="chart-host"></div></figure>
-<figure class="chart-card"><figcaption><h3>Mapa de calor · dia e hora</h3><p>Distribuição das leituras por dia da semana e hora do dia. Requer horário na DATALEITURA.</p></figcaption><div id="grafCalorHora" class="chart-host"></div></figure>
-<figure class="chart-card"><figcaption><h3>Dispersão · leituras x objetos únicos</h3><p>Cada ponto representa um dia; pontos abaixo da diagonal indicam mais leituras que itens distintos.</p></figcaption><div id="grafDispersao" class="chart-host"></div></figure>
+<figure class="chart-card"><figcaption><h3>Linha diária · objetos distintos</h3><p>Ritmo diário de expedição.</p></figcaption><div id="grafLinhaDia" class="chart-host"></div><button type="button" class="btn-grafico-whatsapp" style="margin-top:10px;font-size:.8rem">Baixar para WhatsApp</button></figure>
+<figure class="chart-card"><figcaption><h3>Linha semanal · objetos distintos</h3><p>Compara o volume por semana, iniciada na segunda-feira.</p></figcaption><div id="grafLinhaSemana" class="chart-host"></div><button type="button" class="btn-grafico-whatsapp" style="margin-top:10px;font-size:.8rem">Baixar para WhatsApp</button></figure>
+<figure class="chart-card"><figcaption><h3>Linha mensal · objetos distintos</h3><p>Visão de tendência por mês.</p></figcaption><div id="grafLinhaMes" class="chart-host"></div><button type="button" class="btn-grafico-whatsapp" style="margin-top:10px;font-size:.8rem">Baixar para WhatsApp</button></figure>
+<figure class="chart-card"><figcaption><h3>Linhas por origem</h3><p>Compara a evolução diária dos principais centros.</p></figcaption><div id="grafLinhaOrigem" class="chart-host"></div><button type="button" class="btn-grafico-whatsapp" style="margin-top:10px;font-size:.8rem">Baixar para WhatsApp</button></figure>
+<figure class="chart-card"><figcaption><h3>Linhas por serviço</h3><p>Até quatro serviços com maior volume no recorte.</p></figcaption><div id="grafLinhaServico" class="chart-host"></div><button type="button" class="btn-grafico-whatsapp" style="margin-top:10px;font-size:.8rem">Baixar para WhatsApp</button></figure>
+<figure class="chart-card"><figcaption><h3>Linha acumulada</h3><p>Soma progressiva dos objetos distintos por dia.</p></figcaption><div id="grafLinhaAcumulado" class="chart-host"></div><button type="button" class="btn-grafico-whatsapp" style="margin-top:10px;font-size:.8rem">Baixar para WhatsApp</button></figure>
+<figure class="chart-card"><figcaption><h3>Linha de leituras e objetos</h3><p>Ajuda a perceber a diferença entre leituras e itens únicos.</p></figcaption><div id="grafLinhaLeituras" class="chart-host"></div><button type="button" class="btn-grafico-whatsapp" style="margin-top:10px;font-size:.8rem">Baixar para WhatsApp</button></figure>
+<figure class="chart-card"><figcaption><h3>Linha de leituras repetidas</h3><p>Percentual diário de leituras excedentes no total de leituras.</p></figcaption><div id="grafLinhaRepetidas" class="chart-host"></div><button type="button" class="btn-grafico-whatsapp" style="margin-top:10px;font-size:.8rem">Baixar para WhatsApp</button></figure>
+<figure class="chart-card"><figcaption><h3>Linha por dia da semana</h3><p>Volume total agrupado de segunda a domingo.</p></figcaption><div id="grafLinhaSemanaDia" class="chart-host"></div><button type="button" class="btn-grafico-whatsapp" style="margin-top:10px;font-size:.8rem">Baixar para WhatsApp</button></figure>
+<figure class="chart-card"><figcaption><h3>Rosca · participação por serviço</h3><p>Composição dos objetos distintos no recorte.</p></figcaption><div id="grafRoscaServico" class="chart-host"></div><button type="button" class="btn-grafico-whatsapp" style="margin-top:10px;font-size:.8rem">Baixar para WhatsApp</button></figure>
+<figure class="chart-card"><figcaption><h3>Barras empilhadas · origem e serviço</h3><p>Compara a composição de serviços entre origens.</p></figcaption><div id="grafEmpilhadoOrigem" class="chart-host"></div><button type="button" class="btn-grafico-whatsapp" style="margin-top:10px;font-size:.8rem">Baixar para WhatsApp</button></figure>
+<figure class="chart-card"><figcaption><h3>Pareto · destinos</h3><p>Barras ordenadas e linha acumulada indicam onde se concentra o volume.</p></figcaption><div id="grafParetoDestino" class="chart-host"></div><button type="button" class="btn-grafico-whatsapp" style="margin-top:10px;font-size:.8rem">Baixar para WhatsApp</button></figure>
+<figure class="chart-card"><figcaption><h3>Mapa de calor · dia e hora</h3><p>Distribuição das leituras por dia da semana e hora do dia. Requer horário na DATALEITURA.</p></figcaption><div id="grafCalorHora" class="chart-host"></div><button type="button" class="btn-grafico-whatsapp" style="margin-top:10px;font-size:.8rem">Baixar para WhatsApp</button></figure>
+<figure class="chart-card"><figcaption><h3>Dispersão · leituras x objetos únicos</h3><p>Cada ponto representa um dia; pontos abaixo da diagonal indicam mais leituras que itens distintos.</p></figcaption><div id="grafDispersao" class="chart-host"></div><button type="button" class="btn-grafico-whatsapp" style="margin-top:10px;font-size:.8rem">Baixar para WhatsApp</button></figure>
 </div>
 </section>
 <section class="panel" id="resumo"><h2>Volume por origem</h2><div class="scroll" id="porOrigem"></div></section>
@@ -1276,6 +1278,215 @@ function renderDispersao(id,ordenados) {
   dados.forEach(d=>{const x=left+d.reads/max*pw,y=top+ph-d.unique/max*ph,rate=d.reads?(d.reads-d.unique)/d.reads:0;const c=svgElemento(svg,'circle',{cx:x,cy:y,r:Math.min(12,4+Math.sqrt(d.reads)),fill:paletaGraficos[3],opacity:.7,stroke:'#fff','stroke-width':1.5});svgElemento(c,'title',{},`${d.dia.split('-').reverse().join('/')} · ${formato.format(d.reads)} leituras · ${formato.format(d.unique)} distintos · ${numeroPct.format(rate)} excedentes`);});
   svgElemento(svg,'text',{x:w/2,y:h-1,'text-anchor':'middle',fill:'#526d83','font-size':10},'Leituras');svgElemento(svg,'text',{x:13,y:h/2,transform:`rotate(-90 13 ${h/2})`,'text-anchor':'middle',fill:'#526d83','font-size':10},'Objetos distintos');
 }
+
+// Exportação exclusiva da galeria: PNG nítido, independente da largura da tela.
+function contextoGaleriaWhatsApp(){
+  const registros=registrosVisiveis();
+  const servico=el('servicoGrafico').value;
+  let min='',max='';
+  for(const r of registros){
+    if(servico && r.servico!==servico)continue;
+    if(!min||r.dia<min)min=r.dia;
+    if(!max||r.dia>max)max=r.dia;
+  }
+  const de=el('dia').value||el('dataInicio').value||min;
+  const ate=el('dia').value||el('dataFim').value||max;
+  const br=d=>d.split('-').reverse().join('/');
+  const periodo=de&&ate?(de===ate?br(de):br(de)+' a '+br(ate)):'';
+  const filtros=campos.filter(c=>c!=='dia'&&el(c).value).map(c=>el(c).selectedOptions?.[0]?.textContent||el(c).value);
+  if(servico)filtros.push('Serviço no gráfico: '+servico);
+  if(buscaObjetoAtiva)filtros.push('Objeto: '+buscaObjetoAtiva);
+  return {periodo,filtros:[...new Set(filtros)]};
+}
+async function svgImagemGaleria(svg){
+  const copia=svg.cloneNode(true);
+  const [, ,w,h]=copia.getAttribute('viewBox').split(/\s+/).map(Number);
+  copia.setAttribute('width',w*3);
+  copia.setAttribute('height',h*3);
+  copia.setAttribute('font-family','Arial, sans-serif');
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copia)],{type:'image/svg+xml;charset=utf-8'}));
+  try{
+    const img=new Image();
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(Error('Falha ao renderizar o gráfico.'));img.src=url;});
+    return {img,w,h};
+  }finally{URL.revokeObjectURL(url);}
+}
+async function pngGaleriaWhatsApp(card,contexto,modoGaleria="individual"){
+  const W=900, M=28, CW=W-2*M, escala=2;
+  const host=card.querySelector('.chart-host');
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');
+  const comandos=[];
+  let y=0;
+  function ret(c,x,yy,w,h){comandos.push(g=>{g.fillStyle=c;g.fillRect(x,yy,w,h);});}
+  function linhas(t,font,max=CW){
+    ctx.font=font;
+    const result=[];let atual='';
+    for(const palavra of String(t).trim().split(/\s+/)){
+      const teste=atual?atual+' '+palavra:palavra;
+      if(atual&&ctx.measureText(teste).width>max){result.push(atual);atual=palavra;}else atual=teste;
+    }
+    if(atual)result.push(atual);
+    return result;
+  }
+  function texto(t,font,c,x=M,max=CW,altura=24){
+    const parts=linhas(t,font,max);
+    parts.forEach((p,i)=>{const yy=y+i*altura;comandos.push(g=>{g.font=font;g.fillStyle=c;g.textBaseline='top';g.fillText(p,x,yy);});});
+    y+=parts.length*altura;
+  }
+  function imagem(img,x,yy,w,h){comandos.push(g=>g.drawImage(img,x,yy,w,h));}
+  if(modoGaleria!=='seguinte'){
+    ret('#083a67',0,0,W,64);ret('#ffc700',0,64,W,5);
+    y=12;texto('CORREIOS  •  SE/PARÁ','bold 20px Arial','#ffffff',M,CW,24);
+    texto('Painel de Expedição de Encomendas','15px Arial','#d1e5f6',M,CW,20);
+    y=86;
+  }else y=M;
+  function recorte(){
+    if(contexto.periodo){y+=8;texto(contexto.periodo,'bold 18px Arial','#083a67',M,CW,24);}
+    if(contexto.filtros.length)texto(contexto.filtros.join('  •  '),'16px Arial','#526d83',M,CW,22);
+  }
+  if(modoGaleria==='primeiro'){
+    texto('Galeria de gráficos operacionais','bold 30px Arial','#083a67',M,CW,36);
+    recorte();
+    y+=10;ret('#d8e5ee',M,y,CW,2);y+=20;
+  }
+  texto(card.querySelector('h3').textContent,'bold 28px Arial','#083a67',M,CW,34);
+  texto(card.querySelector('figcaption p').textContent,'17px Arial','#526d83',M,CW,23);
+  if(modoGaleria==='individual')recorte();
+  const total=host.querySelector('.chart-total');
+  if(total){y+=8;texto(total.textContent,'bold 21px Arial','#083a67',M,CW,28);}
+  y+=12;
+  const svg=host.querySelector('svg');
+  if(svg){
+    const {img,w,h}=await svgImagemGaleria(svg);
+    const rosca=host.querySelector('.chart-donut-legend');
+    if(rosca){
+      const size=288;
+      imagem(img,(W-size)/2,y,size,size);y+=size+14;
+      for(const row of rosca.children){
+        const [nome,valor]=row.children;
+        const cor=nome.querySelector('i').style.background;
+        ret(cor,M,y+4,14,14);
+        texto(nome.textContent+'  —  '+valor.textContent,'bold 18px Arial','#17324a',M+24,CW-24,25);
+      }
+    }else{
+      const altura=CW*h/w;
+      imagem(img,M,y,CW,altura);y+=altura+10;
+    }
+  }else if(host.querySelector('.chart-stack')){
+    for(const row of host.querySelectorAll('.chart-stack-row')){
+      const [nome,track,totalRow]=row.children;
+      texto(nome.textContent+'  —  '+totalRow.textContent,'bold 19px Arial','#17324a',M,CW,26);
+      ret('#edf2f7',M,y,CW,24);
+      let x=M;for(const seg of track.children){const width=CW*parseFloat(seg.style.width)/100;ret(seg.style.background,x,y,width,24);x+=width;}
+      y+=40;
+    }
+  }else{
+    texto([...host.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').trim()||'Sem dados suficientes neste recorte.','19px Arial','#526d83',M,CW,26);
+  }
+  for(const item of host.querySelectorAll('.chart-legend > span')){
+    const swatch=item.querySelector('i');
+    if(swatch)ret(swatch.style.background,M,y+4,14,14);
+    texto(item.textContent,'17px Arial','#17324a',M+24,CW-24,24);
+  }
+  y+=M;
+  canvas.width=W*escala;canvas.height=Math.ceil(y*escala);
+  ctx.scale(escala,escala);
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,y);
+  comandos.forEach(fn=>fn(ctx));
+  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(modoGaleria==='individual'?b:{blob:b,width:canvas.width,height:canvas.height}):reject(Error('Falha ao criar PNG.')),'image/png'));
+}
+function nomeGraficoWhatsApp(card,i){
+  const titulo=card.querySelector('h3').textContent.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_|_$/g,'');
+  return String(i+1).padStart(2,'0')+'_'+titulo+'.png';
+}
+// ZIP local sem compressão extra (PNG já é comprimido), sem bibliotecas externas.
+async function zipGraficosWhatsApp(arquivos){
+  const tabela=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
+  const crc=d=>{let c=0xffffffff;for(const b of d)c=tabela[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;};
+  const partes=[],diretorio=[];let offset=0,tamanhoDir=0;
+  for(const {nome,blob} of arquivos){
+    const n=new TextEncoder().encode(nome),d=new Uint8Array(await blob.arrayBuffer()),checksum=crc(d);
+    const l=new Uint8Array(30+n.length),lv=new DataView(l.buffer);
+    lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x800,true);lv.setUint16(12,33,true);lv.setUint32(14,checksum,true);lv.setUint32(18,d.length,true);lv.setUint32(22,d.length,true);lv.setUint16(26,n.length,true);l.set(n,30);
+    const c=new Uint8Array(46+n.length),cv=new DataView(c.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x800,true);cv.setUint16(14,33,true);cv.setUint32(16,checksum,true);cv.setUint32(20,d.length,true);cv.setUint32(24,d.length,true);cv.setUint16(28,n.length,true);cv.setUint32(42,offset,true);c.set(n,46);
+    partes.push(l,d);diretorio.push(c);offset+=l.length+d.length;tamanhoDir+=c.length;
+  }
+  const fim=new Uint8Array(22),v=new DataView(fim.buffer);
+  v.setUint32(0,0x06054b50,true);v.setUint16(8,arquivos.length,true);v.setUint16(10,arquivos.length,true);v.setUint32(12,tamanhoDir,true);v.setUint32(16,offset,true);
+  return new Blob([...partes,...diretorio,fim],{type:'application/zip'});
+}
+function iniciarDownloadGaleria(blob,nome){
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=nome;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+// Composição vertical em um único PNG; ajusta a resolução ao limite seguro
+// de aproximadamente 16 megapixels para reduzir falhas de canvas em celulares.
+async function comporGaleriaWhatsApp(imagens){
+  if(!imagens.length)throw Error('Nenhum gráfico para compor.');
+  const largura=imagens[0].width, separador=18;
+  const altura=imagens.reduce((h,p)=>h+p.height,0)+separador*(imagens.length-1);
+  const escala=Math.min(1,Math.sqrt(15800000/(largura*altura)),16300/altura);
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.floor(largura*escala));
+  canvas.height=Math.max(1,Math.floor(altura*escala));
+  const ctx=canvas.getContext('2d');
+  if(!ctx)throw Error('Não foi possível criar a imagem completa.');
+  ctx.fillStyle='#e6eef4';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  const fator=canvas.height/altura;
+  let y=0;
+  for(const p of imagens){
+    const url=URL.createObjectURL(p.blob);
+    try{
+      const img=new Image();
+      await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(Error('Falha ao reunir os gráficos.'));img.src=url;});
+      const topo=Math.round(y*fator),fim=Math.round((y+p.height)*fator);
+      ctx.drawImage(img,0,topo,canvas.width,fim-topo);
+      img.src='';
+    }finally{URL.revokeObjectURL(url);}
+    y+=p.height+separador;
+  }
+  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Falha ao salvar a galeria completa.')),'image/png'));
+}
+const cartoesGaleria=[...el('visuais').querySelectorAll('.chart-card')];
+async function baixarGaleriaWhatsApp(botao,indices,imagemUnica=false){
+  const status=el('galeriaWhatsAppStatus');
+  if(consultaPendente){status.textContent='Aguarde o carregamento do recorte.';return;}
+  if(!cartoesGaleria.some(c=>c.querySelector('.chart-total'))){status.textContent='Carregue dados ou ajuste os filtros antes de baixar.';return;}
+  const contexto=contextoGaleriaWhatsApp(),copias=indices.map(i=>cartoesGaleria[i].cloneNode(true));
+  const botoes=[el('btnGaleriaCompletaWhatsApp'),el('btnGaleriaWhatsApp'),...el('visuais').querySelectorAll('.btn-grafico-whatsapp')];
+  botoes.forEach(b=>b.disabled=true);
+  const original=botao.textContent;
+  try{
+    const arquivos=[];
+    for(let j=0;j<indices.length;j++){
+      botao.textContent='Gerando '+(j+1)+'/'+indices.length+'…';
+      status.textContent='Preparando imagem '+(j+1)+' de '+indices.length+'…';
+      if(imagemUnica)arquivos.push(await pngGaleriaWhatsApp(copias[j],contexto,j===0?'primeiro':'seguinte'));
+      else arquivos.push({nome:nomeGraficoWhatsApp(copias[j],indices[j]),blob:await pngGaleriaWhatsApp(copias[j],contexto)});
+    }
+    if(imagemUnica){
+      botao.textContent='Reunindo os 14 gráficos…';
+      status.textContent='Montando a imagem vertical em alta resolução…';
+      iniciarDownloadGaleria(await comporGaleriaWhatsApp(arquivos),'Galeria_Completa_14_Graficos_WhatsApp.png');
+      status.textContent='Galeria completa em um PNG. Envie como documento no WhatsApp para preservar a resolução.';
+      return;
+    }
+    if(arquivos.length===1)iniciarDownloadGaleria(arquivos[0].blob,arquivos[0].nome);
+    else iniciarDownloadGaleria(await zipGraficosWhatsApp(arquivos),'Galeria_Graficos_WhatsApp.zip');
+    status.textContent=arquivos.length===1?'PNG pronto para compartilhar no WhatsApp.':'14 PNGs prontos: extraia o ZIP e compartilhe as imagens no WhatsApp.';
+  }catch(e){status.textContent='Não foi possível gerar a imagem: '+e.message;}
+  finally{botao.textContent=original;botoes.forEach(b=>b.disabled=false);}
+}
+el('btnGaleriaWhatsApp').addEventListener('click',()=>baixarGaleriaWhatsApp(el('btnGaleriaWhatsApp'),cartoesGaleria.map((_,i)=>i)));
+el('btnGaleriaCompletaWhatsApp').addEventListener('click',()=>baixarGaleriaWhatsApp(el('btnGaleriaCompletaWhatsApp'),cartoesGaleria.map((_,i)=>i),true));
+cartoesGaleria.forEach((card,i)=>{
+  const botao=card.querySelector('.btn-grafico-whatsapp');
+  botao.addEventListener('click',()=>baixarGaleriaWhatsApp(botao,[i]));
+});
 
 for (const id of ['granularidade','servicoGrafico']) el(id).addEventListener('change',()=>render());
 for (const id of ['dataInicio','dataFim']) el(id).addEventListener('change',()=>{
