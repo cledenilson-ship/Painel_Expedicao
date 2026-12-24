@@ -254,6 +254,7 @@ tr.total td{background:#eef5fa;border-top:2px solid #c9dcec}
 </div></details>
 </nav>
 <div class="ferramentas">
+<button type="button" id="btnLimparFiltrosLateral">Limpar filtros</button>
 <a class="button primary" href="#atualizar" data-edicao>Atualizar dados</a>
 <button type="button" id="btnSalvarLateral">Salvar painel atualizado</button>
 <a class="button" href="#imagem">Imagem para WhatsApp</a>
@@ -755,6 +756,7 @@ function limparFiltros() {
   else consultarHistorico('');
 }
 el('limparFiltros').addEventListener('click',limparFiltros);
+el('btnLimparFiltrosLateral')?.addEventListener('click',()=>{menu(false);limparFiltros();});
 /* ===== Produtividade na expedição (colaboradores) ===== */
 let COLAB_FILTRO='';
 function _colDhms(s){const m=/(\d{2})\/(\d{2})\/(\d{4})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(s||''));return m?Date.UTC(+m[3],+m[2]-1,+m[1],+m[4],+m[5],+(m[6]||0)):NaN;}
@@ -1399,7 +1401,7 @@ async function desenharImagem(resumo,legenda,origem) {
   const linhasMedidas=linhas.map(([nome,dados])=>{const partes=quebrar(nome.split(' · ')[0],largNome);return {partes,dados,altura:Math.max(48,partes.length*29+16)};});
   const recorte=quebrar(legenda,1000);
   const topo=374+recorte.length*31;
-  canvas.height=topo+52+linhasMedidas.reduce((a,l)=>a+l.altura,0)+133;
+  canvas.height=topo+52+linhasMedidas.reduce((a,l)=>a+l.altura,0)+100;
   retangulo('#eef4f8',0,0,1080,canvas.height);
   ctx.drawImage(marca,0,0,1080,151);
   faixa('#084986',23,152,1034,64);
@@ -1422,7 +1424,6 @@ async function desenharImagem(resumo,legenda,origem) {
   texto('Total do recorte',51,y+25,'bold 26px system-ui','#fff');
   numeros(total,y+25,'#fff');
   texto('Soma diária. Cada objeto é contado uma vez por dia no total do recorte.',38,y+77,'22px system-ui','#526d83');
-  texto('SDX, PAC, PKTS e Outras = tipo de serviço do objeto. FP = fora do prazo (não entregue dentro do prazo).',38,y+106,'22px system-ui','#526d83');
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Falha ao gerar PNG de serviços.')),'image/png'));
 }
 
@@ -1519,8 +1520,10 @@ async function desenharImagemVenceHoje(resumo,legenda,origem) {
   const linhasMedidas=linhas.map(([nome,dados])=>{const partes=quebrar(nome.split(' · ')[0],largNome);return {partes,dados,altura:Math.max(48,partes.length*29+16)};});
   const recorte=quebrar(legenda,1000);
   const topo=374+(recorte.length+1)*31;
-  const rodape=['Soma diária. Cada objeto é contado uma vez por dia no total do recorte.','SDX, PAC, PKTS e Outras = tipo de serviço do objeto. FP = fora do prazo (não entregue dentro do prazo).','VENCE HOJE = ainda sem baixa e com data máxima de entrega igual a hoje (último dia do prazo).','IEPE (prévia) = dentro do prazo ÷ (dentro + fora do prazo), por objeto · meta 98,05% · verde ≥ 98,05% · amarelo 91,00% a 98,04% · vermelho abaixo de 91,00%.'].flatMap(t=>quebrar(t,1000));
-  canvas.height=topo+52+linhasMedidas.reduce((a,l)=>a+l.altura,0)+50+78+rodape.length*29;
+  const rodape=quebrar('Soma diária. Cada objeto é contado uma vez por dia no total do recorte.',1000);
+  const perguntas=perguntasGestorImagem();
+  const altPerg=perguntas.reduce((n,p)=>n+medirMisto(ctx,segmentosPergunta(p),1000,22),0)*29;
+  canvas.height=topo+52+linhasMedidas.reduce((a,l)=>a+l.altura,0)+50+78+rodape.length*29+(perguntas.length?12+altPerg:0);
   retangulo('#eef4f8',0,0,1080,canvas.height);
   ctx.drawImage(marca,0,0,1080,151);
   faixa('#084986',23,152,1034,64);
@@ -1548,6 +1551,7 @@ async function desenharImagemVenceHoje(resumo,legenda,origem) {
   texto('Total do recorte',51,y+25,'bold 26px system-ui','#fff');
   numeros(total,y+25,'#fff',true);
   let yf=y+77;rodape.forEach(l=>{texto(l,38,yf,'22px system-ui','#526d83');yf+=29;});
+  if(perguntas.length){yf+=8;perguntas.forEach(p=>{yf=desenharMisto(ctx,segmentosPergunta(p),38,yf,1000,22,29);});}
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Falha ao gerar PNG de serviços.')),'image/png'));
 }
 async function gerarImagensVenceHoje() {
@@ -1626,10 +1630,13 @@ async function desenharImagemServico(resumo,legenda,origem) {
   const retangulo=(cor,x,y,largura,altura)=>{ctx.fillStyle=cor;ctx.fillRect(x,y,largura,altura);};
   const faixa=(cor,x,y,largura,altura)=>{ctx.beginPath();ctx.roundRect(x,y,largura,altura,14);ctx.fillStyle=cor;ctx.fill();};
   const largNome=460, inicioNumeros=490, larguraNumero=110;
+  ctx.font='26px system-ui';
   const linhasMedidas=linhas.map(([nome,dados])=>{const partes=quebrar(nome.split(' · ')[0],largNome);return {partes,dados,altura:Math.max(48,partes.length*29+16)};});
   const recorte=quebrar(legenda,1000);
   const topo=Math.max(410,373+(recorte.length-1)*31+37);
-  canvas.height=topo+52+linhasMedidas.reduce((a,l)=>a+l.altura,0)+133;
+  ctx.font='22px system-ui';
+  const linhasRodape=quebrar('Soma diária. Cada objeto é contado uma vez por dia no total do recorte.',1000);
+  canvas.height=topo+52+linhasMedidas.reduce((a,l)=>a+l.altura,0)+50+78+linhasRodape.length*29;
   retangulo('#eef4f8',0,0,1080,canvas.height);
   ctx.drawImage(marca,0,0,1080,151);
   faixa('#084986',23,152,1034,64);
@@ -1650,8 +1657,8 @@ async function desenharImagemServico(resumo,legenda,origem) {
   retangulo('#083a67',36,y,1008,50);
   texto('Total do recorte',51,y+25,'bold 26px system-ui','#fff');
   numeros(total,y+25,'#fff');
-  const rodape='Soma diária. Cada objeto é contado uma vez por dia no total do recorte. Volume por tipo de serviço: SDX-PAC-PKTS e Outros.';
-  quebrar(rodape,1000).forEach((l,i)=>texto(l,38,y+77+i*27,'22px system-ui','#526d83'));
+  const rodape='Soma diária. Cada objeto é contado uma vez por dia no total do recorte.';
+  linhasRodape.forEach((l,i)=>texto(l,38,y+77+i*29,'22px system-ui','#526d83'));
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Falha ao gerar PNG de serviços.')),'image/png'));
 }
 async function gerarImagemServico(){
@@ -1663,6 +1670,25 @@ async function gerarImagemServico(){
 }
 el('btnPngServico').addEventListener('click',gerarImagemServico);
 
+function perguntasGestorImagem(){
+  const box=document.getElementById('rtHist4');
+  if(!box)return [];
+  return [...box.querySelectorAll('.rt-q button')].map(b=>({n:((b.querySelector('i')||{}).textContent||'').trim(),q:((b.querySelector('b')||{}).textContent||'').trim(),a:((b.querySelector('span')||{}).textContent||'').trim()})).filter(p=>p.q&&p.a);
+}
+function segmentosPergunta(p){return [{t:((p.n?p.n+' ':'')+p.q),bold:true,cor:'#17324a'},{t:' '+p.a,cor:'#b42318'}];}
+function medirMisto(ctx,segs,maxW,size){
+  let linhas=1,cx=0;
+  for(const s of segs){ctx.font=(s.bold?'bold ':'')+size+'px system-ui';const sp=ctx.measureText(' ').width;
+    for(const w of String(s.t).trim().split(/\s+/)){const ww=ctx.measureText(w).width;if(cx>0&&cx+ww>maxW){linhas++;cx=0;}cx+=ww+sp;}}
+  return linhas;
+}
+function desenharMisto(ctx,segs,x,y,maxW,size,lh){
+  let cx=x,cy=y;
+  ctx.textAlign='left';ctx.textBaseline='middle';
+  for(const s of segs){ctx.font=(s.bold?'bold ':'')+size+'px system-ui';ctx.fillStyle=s.cor;const sp=ctx.measureText(' ').width;
+    for(const w of String(s.t).trim().split(/\s+/)){const ww=ctx.measureText(w).width;if(cx>x&&cx+ww>x+maxW){cy+=lh;cx=x;}ctx.fillText(w,cx,cy);cx+=ww+sp;}}
+  return cy+lh;
+}
 function resumoIepeUnidades(registros){
  const RT=window.RT;
  const novaUnidade=()=>({chaves:new Set(),itens:new Set(),servicos:new Map(),fp:new Set(),dpItens:new Set(),fpItens:new Set()});
@@ -1701,8 +1727,10 @@ async function desenharImagemIepe(resumo,legenda,origem){
  const linhasMedidas=linhas.map(([nome,dados])=>{const partes=quebrar(nome.split(' · ')[0],largNome);return {partes,dados,altura:Math.max(48,partes.length*29+16)};});
  const recorte=quebrar(legenda,1000);
  const topo=374+(recorte.length+1)*31;
- const rodape=['Soma diária. Cada objeto é contado uma vez por dia no total do recorte.','SDX, PAC, PKTS e Outros = tipo de serviço do objeto · FP = fora do prazo (não entregue dentro do prazo).','IEPE (prévia) = dentro do prazo ÷ (dentro + fora do prazo), por objeto · meta 98,05% · verde ≥ 98,05% · amarelo 91,00% a 98,04% · vermelho abaixo de 91,00%.'].flatMap(t=>quebrar(t,1000));
- canvas.height=topo+52+linhasMedidas.reduce((a,l)=>a+l.altura,0)+50+78+rodape.length*29;
+ const rodape=quebrar('Soma diária. Cada objeto é contado uma vez por dia no total do recorte.',1000);
+ const perguntas=perguntasGestorImagem();
+ const altPerg=perguntas.reduce((n,p)=>n+medirMisto(ctx,segmentosPergunta(p),1000,22),0)*29;
+ canvas.height=topo+52+linhasMedidas.reduce((a,l)=>a+l.altura,0)+50+78+rodape.length*29+(perguntas.length?12+altPerg:0);
  retangulo('#eef4f8',0,0,1080,canvas.height);
  ctx.drawImage(marca,0,0,1080,151);
  faixa('#084986',23,152,1034,64);
@@ -1730,6 +1758,7 @@ async function desenharImagemIepe(resumo,legenda,origem){
  numeros(total,y+25,'#fff',true);
  let yf=y+77;
  rodape.forEach(l=>{texto(l,38,yf,'22px system-ui','#526d83');yf+=29;});
+ if(perguntas.length){yf+=8;perguntas.forEach(p=>{yf=desenharMisto(ctx,segmentosPergunta(p),38,yf,1000,22,29);});}
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Falha ao gerar PNG do IEPE.')),'image/png'));
 }
 async function gerarImagemExpedicao(){
