@@ -1624,7 +1624,7 @@ async function restaurarBackup(evento) {
   finally { bloquear(false); input.value=''; }
 }
 async function limparDados() {
-  if (!window.confirm('Limpar todas as extrações de expedição salvas neste navegador? Os arquivos CSV originais serão mantidos.')) return;
+  if (!window.confirm('Zerar TUDO: extrações e histórico de rastreio salvos neste navegador? Os arquivos CSV originais serão mantidos.')) return;
   bloquear(true);
   menu(false);
   el('atualizar').scrollIntoView({block:'start'});
@@ -1632,7 +1632,11 @@ async function limparDados() {
   status.dataset.error='false';
   status.textContent='Limpando dados…';
   try {
+    document.getElementById('rtParar')?.click();
     await alterarExtracoes(store=>store.clear());
+    await new Promise((ok,er)=>{const r=indexedDB.open('expedicao-rastreio',1);r.onupgradeneeded=()=>r.result.createObjectStore('obj');r.onerror=()=>er(r.error);r.onsuccess=()=>{const db=r.result,t=db.transaction('obj','readwrite');t.objectStore('obj').clear();t.oncomplete=()=>{db.close();ok()};t.onabort=()=>er(t.error)}});
+    localStorage.removeItem('rtSlot');
+    location.reload();return;
     consultaAtual++;
     consultaPendente=false;
     chavesHistorico=[];
@@ -2132,11 +2136,14 @@ function atualizarUnidades(){
  if([...sel.options].some(o=>o.value===atual))sel.value=atual;
 }
 
-async function sincronizar(){
+async function sincronizar(dia,unid){
+ const so=!!(dia||unid),sel=new Set();
  const novos=[],maus=new Set();
- for(const [,regs] of await ler('painel-expedicao-integrado','extracoes'))for(const r of regs){
+ for(const regs of await lerExtracoes(dia))for(const r of regs){
+  if((dia&&r.dia!==dia)||(unid&&N(r.origem)!==N(unid)))continue;
   if(!/^[A-Z]{2}\d{9}[A-Z]{2}$/.test(r.item)){maus.add(r.item);continue}
   let o=M.get(r.item);
+  if(so)sel.add(r.item);
   if(!o){o={c:r.item,d:r.destino,s:r.servico,x:r.dia,o:r.origem||'',st:'P',u:'',ev:[],conf:'',origens:[],datas:[],destinos:[]};M.set(o.c,o)}
   let mudou=false;
   if(!Array.isArray(o.origens)){o.origens=o.o?[o.o]:[];mudou=true;}
@@ -2153,6 +2160,7 @@ async function sincronizar(){
  ign=maus.size;
  // Reconcilia finalizadores já presentes no histórico local antes de montar a fila.
  // Isso também limpa imediatamente objetos encerrados antes desta versão.
+ if(so){await gravar([...new Map(novos.map(o=>[o.c,o])).values()]);return sel}
  for(const o of M.values()){
   const encerrado=!!calc(o).fim;
   if(encerrado&&o.st!=='F'){o.st='F';o.conf=hoje();novos.push(o);}
@@ -2266,17 +2274,28 @@ function ordenarFilaInteligente(itens){
   return {o,k,prioridade,prazo:prazo||Infinity,idade};
  }).sort((a,b)=>a.prioridade-b.prioridade||a.prazo-b.prazo||b.idade-a.idade||String(b.o.x||'').localeCompare(String(a.o.x||''))||String(a.o.c).localeCompare(String(b.o.c))).map(x=>x.o);
 }
+async function lerExtracoes(dia){
+ const db=await abrir('painel-expedicao-integrado','extracoes');
+ const st=()=>db.transaction('extracoes').objectStore('extracoes'),pede=r=>new Promise((ok,er)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)});
+ let chaves=await pede(st().getAllKeys());
+ if(dia)chaves=chaves.filter(k=>{try{return JSON.parse(k)[0]===dia}catch(e){return true}});
+ const out=[];for(const k of chaves){const v=await pede(st().get(k));out.push(v[1])}
+ db.close();return out;
+}
 async function rastrear(diaFiltro,unidadeFiltro,automatico=false){
  if(rodando)return;rodando=true;parar=false;
  try{
   if(automatico){try{const cfg=await api('/api/saude');const limite=Number(cfg.limite_automatico);if(Number.isInteger(limite)&&limite>0)LIMITE_AUTO=limite;}catch(e){}}
-  msg('Lendo as planilhas carregadas…',0);await sincronizar();
-  let fila=ordenarFilaInteligente([...M.values()].filter(o=>o.st==='P'&&(!diaFiltro||(Array.isArray(o.datas)?o.datas:[o.x]).includes(diaFiltro))&&(!unidadeFiltro||(Array.isArray(o.origens)?o.origens:[o.o]).some(u=>N(u)===N(unidadeFiltro)))));
+  msg('Lendo as planilhas carregadas…',0);const sel=await sincronizar(diaFiltro,unidadeFiltro);
+  // escolha manual inclui os que ficaram fora do limite de 100 mil ("Sem conclusão")
+  if(sel)for(const c of sel){const o=M.get(c);if(o&&o.st==='S')o.st='P'}
+  let fila=ordenarFilaInteligente((sel?[...sel].map(c=>M.get(c)):[...M.values()]).filter(o=>o&&o.st==='P'));
   const totalElegivel=fila.length;
   if(automatico)fila=fila.slice(0,LIMITE_AUTO);
   if(!fila.length){msg('Não há objetos pendentes para rastrear com essa seleção.');zerarBarra();return}
   if(automatico&&totalElegivel>fila.length)msg(`Fila inteligente: selecionados ${nf(fila.length)} de ${nf(totalElegivel)} pendentes. Os demais permanecem na fila para o próximo ciclo.`,0);
   let feitos=0,falhas=0;
+  const min=Math.ceil(fila.length/50*6.3/60);msg(`${nf(fila.length)} objetos selecionados. Tempo estimado: cerca de ${nf(min)} min.`,0);
   for(let i=0;i<fila.length&&!parar;i+=1000){
    const lote=fila.slice(i,i+1000);
    const {execucao}=await api('/api/importar',{codigos:lote.map(o=>o.c)});
@@ -2295,9 +2314,10 @@ async function rastrear(diaFiltro,unidadeFiltro,automatico=false){
     if(analiseFinal.fim){o.st='F';o.conf=hoje();}
     else{o.st='P';o.conf='';}
    }
-   await gravar(lote);feitos+=lote.length;falhas+=s.erros||0;render();if(window.atualizarPainelExpedicao)window.atualizarPainelExpedicao();
+   await gravar(lote);feitos+=lote.length;falhas+=s.erros||0;if((i/1000)%5===4){render();if(window.atualizarPainelExpedicao)window.atualizarPainelExpedicao()}
   }
-  msg(`${parar?'Interrompido':'Concluído'}: ${nf(feitos)} consultados, ${nf(falhas)} com erro.${automatico&&totalElegivel>fila.length?' '+nf(totalElegivel-fila.length)+' permaneceram na fila inteligente.':''} ${br(new Date().toLocaleString('sv'))}`,100);
+  render();
+  if(feitos&&falhas>=feitos)msg('ATENÇÃO: nenhum objeto foi atualizado, todas as '+nf(falhas)+' consultas deram erro. Veja a janela do motor e confira a intranet.',0);else msg(`${parar?'Interrompido':'Concluído'}: ${nf(feitos)} consultados, ${nf(falhas)} com erro.${automatico&&totalElegivel>fila.length?' '+nf(totalElegivel-fila.length)+' permaneceram na fila inteligente.':''} ${br(new Date().toLocaleString('sv'))}`,100);
   setTimeout(zerarBarra,700);
  }catch(e){msg('Falha: '+e.message+'. Confira se o motor está aberto. Os dados anteriores foram mantidos.');zerarBarra()}
  finally{rodando=false;atualizarDias(await datasExpedicao());atualizarUnidades();if(window.atualizarPainelExpedicao)window.atualizarPainelExpedicao()}
