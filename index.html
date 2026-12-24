@@ -118,6 +118,10 @@ details.panel[open] summary::before{content:"▾"}
 #status,#statusHistorico,#pngStatus,#pngServicoStatus,#rtMsg,#execStatus{color:var(--mut);font-size:12.5px}
 [data-error="true"]{color:#b42318}
 #pngLinks,#pngServicoLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#pngExpedicaoLinks,#pngHojeLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.img-link{display:inline-flex;align-items:center;gap:4px}
+.img-link-x{width:24px;height:24px;border-radius:50%;border:1px solid #cddcec;background:#fff;color:#0b3a5e;font:700 16px/1 Arial,Helvetica,sans-serif;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.img-link-x:hover{background:#fdecea;color:#b42318;border-color:#efb6b1}
 #buscaObjeto{flex:1 1 240px;min-width:0}
 #rtRel{width:100%;min-height:300px;border:1px solid var(--line);border-radius:12px;padding:12px;font:12px Consolas,monospace;color:#153b59;background:#fbfdff;resize:vertical}
 .rt-rol{overflow:auto;max-height:470px;border:1px solid var(--line);border-radius:14px}
@@ -415,8 +419,8 @@ tr.total td{background:#eef5fa;border-top:2px solid #c9dcec}
 </section>
 <section class="panel" id="imagem">
 <h2>Imagem para WhatsApp <span class="tag">boletim para gestores</span><button type="button" class="share-btn rt-img-bt" title="Gerar imagem desta se&ccedil;&atilde;o para WhatsApp" aria-label="Gerar imagem desta se&ccedil;&atilde;o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></button></h2>
-<div class="sec-tools"><button class="primary" id="btnPng" type="button">Gerar imagem por serviço com FP</button><button class="primary" id="btnPngServico" type="button">Gerar imagem por serviço (modelo atual)</button><button class="primary" id="btnPngExpedicao" type="button">Gerar imagem do IEPE (prévia) por unidade</button><button class="primary" id="btnPngHoje" type="button">Gerar imagem por serviço com FP e vence hoje</button></div>
-<p>A primeira imagem traz a quantidade por tipo de serviço (SDX, PAC, PKTS, Outras) e a coluna FP (fora do prazo). A segunda mantém o modelo atual, também por tipo de serviço. A terceira mostra o <b>IEPE (prévia) por unidade de destino</b>, com SDX, PAC, PKTS, Outros, FP, Total e IEPE. A quarta repete o modelo da primeira e acrescenta a coluna <b>VENCE HOJE</b> (ainda sem baixa e com data máxima de entrega hoje).</p>
+<div class="sec-tools"><button class="primary" id="btnPng" type="button">Gerar imagem por serviço com FP</button><button class="primary" id="btnPngServico" type="button">Gerar imagem por serviço (modelo atual)</button><button class="primary" id="btnPngExpedicao" type="button">Gerar imagem do IEPE (prévia) por unidade</button><button class="primary" id="btnPngHoje" type="button">Gerar imagem por serviço com FP, vence hoje e IEPE</button></div>
+<p>A primeira imagem traz a quantidade por tipo de serviço (SDX, PAC, PKTS, Outras) e a coluna FP (fora do prazo). A segunda mantém o modelo atual, também por tipo de serviço. A terceira mostra o <b>IEPE (prévia) por unidade de destino</b>, com SDX, PAC, PKTS, Outros, FP, Total e IEPE. A quarta repete o modelo da primeira e acrescenta as colunas <b>VENCE HOJE</b> (ainda sem baixa e com data máxima de entrega hoje) e <b>IEPE</b> (prévia) de cada unidade.</p>
 <p id="pngStatus" role="status"></p><div id="pngLinks"></div>
 <p id="pngServicoStatus" role="status"></p><div id="pngServicoLinks"></div>
 <p id="pngExpedicaoStatus" role="status"></p><div id="pngExpedicaoLinks"></div>
@@ -1290,11 +1294,21 @@ el('opAvancar').addEventListener('click',()=>{ paginaOperacao++; renderPaginaOpe
 
 let imagensGeradas=[];
 let revisaoImagem=0;
+function anexarLinkImagem(box,a){
+  if(!box)return;
+  const url=a.getAttribute('href')||a.href||'';
+  const w=document.createElement('span');w.className='img-link';
+  const x=document.createElement('button');x.type='button';x.className='img-link-x';x.title='Fechar esta imagem';x.setAttribute('aria-label','Fechar esta imagem');x.textContent='×';
+  x.addEventListener('click',()=>{try{URL.revokeObjectURL(url);const i=imagensGeradas.indexOf(url);if(i>=0)imagensGeradas.splice(i,1);}catch(e){}w.remove();});
+  w.append(a,x);box.append(w);
+}
 function limparImagens() {
   revisaoImagem++;
-  for (const url of imagensGeradas) URL.revokeObjectURL(url);
-  imagensGeradas=[];
-  el('pngLinks').replaceChildren();
+  const box=el('pngLinks');
+  if(box){
+    box.querySelectorAll('a[href^="blob:"]').forEach(a=>{const u=a.getAttribute('href');try{URL.revokeObjectURL(u);}catch(e){}const i=imagensGeradas.indexOf(u);if(i>=0)imagensGeradas.splice(i,1);});
+    box.replaceChildren();
+  }
   el('pngStatus').textContent='';
 }
 
@@ -1476,7 +1490,7 @@ async function gerarImagens() {
     a.href=url;
     a.download='Expedicao_por_servico_FP_'+de+(de===ate?'':'_a_'+ate)+'.png';
     a.textContent='Baixar imagem por serviço com FP';
-    el('pngLinks').append(a);
+    anexarLinkImagem(el('pngLinks'),a);
     status.textContent='Imagem por tipo de serviço (com FP) de '+periodo+' pronta para baixar e anexar no WhatsApp.';
   } catch (erro) {
     if (revisao===revisaoImagem) status.textContent=erro.message;
@@ -1486,6 +1500,8 @@ el('btnPng').addEventListener('click',gerarImagens);
 async function desenharImagemVenceHoje(resumo,legenda,origem) {
   const {linhas,total}=resumo;
   const colunas=['SDX','PAC','PKTS','Outras','FP','VENCE HOJE'];
+  const rotulos=[...colunas,'Total','IEPE'];
+  const corIepe=p=>p==null?'#526d83':p>=98.05?'#16834a':p>=91?'#b06c00':'#c0392b';
   const marca=new Image();
   marca.src=window.MARCA_PNG;
   await new Promise((resolve,reject)=>{marca.onload=resolve;marca.onerror=()=>reject(Error('Não foi possível carregar o cabeçalho dos Correios.'));});
@@ -1498,37 +1514,39 @@ async function desenharImagemVenceHoje(resumo,legenda,origem) {
   const retangulo=(cor,x,y,largura,altura)=>{ctx.fillStyle=cor;ctx.fillRect(x,y,largura,altura);};
   const faixa=(cor,x,y,largura,altura)=>{ctx.beginPath();ctx.roundRect(x,y,largura,altura,14);ctx.fillStyle=cor;ctx.fill();};
   ctx.font='26px system-ui';
-  const largNome=400,larguras=[78,78,78,88,58,126,78],inicioNumeros=1044-larguras.reduce((a,b)=>a+b,0);
+  const largNome=432,larguras=[58,58,58,70,40,104,56,88],inicioNumeros=1044-larguras.reduce((a,b)=>a+b,0);
   const centro=i=>{let xx=inicioNumeros;for(let k=0;k<i;k++)xx+=larguras[k];return xx+larguras[i]/2;};
   const linhasMedidas=linhas.map(([nome,dados])=>{const partes=quebrar(nome.split(' · ')[0],largNome);return {partes,dados,altura:Math.max(48,partes.length*29+16)};});
   const recorte=quebrar(legenda,1000);
-  const topo=374+recorte.length*31;
-  const rodape=['Soma diária. Cada objeto é contado uma vez por dia no total do recorte.','SDX, PAC, PKTS e Outras = tipo de serviço do objeto. FP = fora do prazo (não entregue dentro do prazo).','VENCE HOJE = ainda sem baixa e com data máxima de entrega igual a hoje (último dia do prazo).'].flatMap(t=>quebrar(t,1000));
+  const topo=374+(recorte.length+1)*31;
+  const rodape=['Soma diária. Cada objeto é contado uma vez por dia no total do recorte.','SDX, PAC, PKTS e Outras = tipo de serviço do objeto. FP = fora do prazo (não entregue dentro do prazo).','VENCE HOJE = ainda sem baixa e com data máxima de entrega igual a hoje (último dia do prazo).','IEPE (prévia) = dentro do prazo ÷ (dentro + fora do prazo), por objeto · meta 98,05% · verde ≥ 98,05% · amarelo 91,00% a 98,04% · vermelho abaixo de 91,00%.'].flatMap(t=>quebrar(t,1000));
   canvas.height=topo+52+linhasMedidas.reduce((a,l)=>a+l.altura,0)+50+78+rodape.length*29;
   retangulo('#eef4f8',0,0,1080,canvas.height);
   ctx.drawImage(marca,0,0,1080,151);
   faixa('#084986',23,152,1034,64);
   texto('EXPEDIÇÃO · '+(origem||'SE/PARÁ'),540,184,'bold 32px system-ui','#fff','center');
   faixa('#0b5595',23,225,1034,54);
-  texto('POR TIPO DE SERVIÇO COM FP E VENCE HOJE',540,252,'bold 28px system-ui','#fff','center');
+  texto('POR TIPO DE SERVIÇO COM FP, VENCE HOJE E IEPE',540,252,'bold 26px system-ui','#fff','center');
   faixa('#fff',36,292,1008,58);
   texto('Total de objetos do recorte',54,321,'bold 27px system-ui','#083a67');
   texto(formato.format(total.itens.size),1025,321,'bold 42px system-ui','#083a67','right');
   recorte.forEach((l,i)=>texto(l,38,373+i*31,'26px system-ui','#17324a'));
+  texto('IEPE (prévia) do recorte: '+iepeTexto(total.pct)+' · meta 98,05%',38,373+recorte.length*31,'bold 27px system-ui',corIepe(total.pct));
   retangulo('#0b5aa5',36,topo,1008,52);
   texto('Unidade de destino',51,topo+26,'bold 26px system-ui','#fff');
-  [...colunas,'Total'].forEach((c,i)=>texto(c,centro(i),topo+26,'bold 19px system-ui','#fff','center'));
+  rotulos.forEach((c,i)=>texto(c,centro(i),topo+26,'bold 15px system-ui','#fff','center'));
   let y=topo+52;
   const valores=dados=>colunas.map(c=>c==='FP'?(dados.fp?.size||0):c==='VENCE HOJE'?(dados.hoje?.size||0):(dados.servicos.get(c)?.size||0));
-  function numeros(dados,meio,cor){
+  function numeros(dados,meio,cor,ehTotal){
     const iFp=colunas.indexOf('FP'),iHoje=colunas.indexOf('VENCE HOJE');
-    valores(dados).forEach((v,i)=>texto(formato.format(v),centro(i),meio,'bold 23px system-ui',cor==='#fff'?'#fff':(i===iFp?'#b42318':i===iHoje?'#b06c00':cor),'center'));
-    texto(formato.format(dados.itens.size),centro(colunas.length),meio,'bold 24px system-ui',cor,'center');
+    valores(dados).forEach((v,i)=>texto(formato.format(v),centro(i),meio,'bold 22px system-ui',cor==='#fff'?'#fff':(i===iFp?'#b42318':i===iHoje?'#b06c00':cor),'center'));
+    texto(formato.format(dados.itens.size),centro(6),meio,'bold 23px system-ui',cor,'center');
+    texto(iepeTexto(dados.pct),centro(7),meio,'bold 19px system-ui',ehTotal?'#fff':corIepe(dados.pct),'center');
   }
-  linhasMedidas.forEach(({partes,dados,altura},i)=>{retangulo(i%2?'#e7eff6':'#fff',36,y,1008,altura);partes.forEach((l,j)=>texto(l,51,y+altura/2+(j-(partes.length-1)/2)*29,'26px system-ui','#17324a'));numeros(dados,y+altura/2,'#083a67');y+=altura;});
+  linhasMedidas.forEach(({partes,dados,altura},i)=>{retangulo(i%2?'#e7eff6':'#fff',36,y,1008,altura);partes.forEach((l,j)=>texto(l,51,y+altura/2+(j-(partes.length-1)/2)*29,'26px system-ui','#17324a'));numeros(dados,y+altura/2,'#083a67',false);y+=altura;});
   retangulo('#083a67',36,y,1008,50);
   texto('Total do recorte',51,y+25,'bold 26px system-ui','#fff');
-  numeros(total,y+25,'#fff');
+  numeros(total,y+25,'#fff',true);
   let yf=y+77;rodape.forEach(l=>{texto(l,38,yf,'22px system-ui','#526d83');yf+=29;});
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Falha ao gerar PNG de serviços.')),'image/png'));
 }
@@ -1542,7 +1560,7 @@ async function gerarImagensVenceHoje() {
     return;
   }
   const botao=el('btnPngHoje');
-  botao.disabled=true;status.textContent='Gerando a imagem por tipo de serviço com FP e vence hoje…';
+  botao.disabled=true;status.textContent='Gerando a imagem por tipo de serviço com FP, vence hoje e IEPE…';
   try {
     const dia=el('dia').value;
     const de=dia || el('dataInicio').value || registros[0].dia;
@@ -1551,28 +1569,33 @@ async function gerarImagensVenceHoje() {
     const periodo=de===ate?dataBR(de):dataBR(de)+' a '+dataBR(ate);
     const resumo=resumoPorTipoServico(registros);
     const fpDe=new Map(), fpTotal=new Set(), hojeDe=new Map(), hojeTotal=new Set();
+    const dpItem=new Map(), fpItem=new Map(), dpItemTotal=new Set(), fpItemTotal=new Set();
+    const add=(m,k)=>{if(!m.has(k))m.set(k,new Set());return m.get(k);};
     for (const r of registros) {
       const k=window.RT&&window.RT.classificar?window.RT.classificar(r.item):null;
       if (!k) continue;
       const chave=r.dia+'|'+r.item, destino=r.destino || 'Destino não informado';
       if (k.late) {
-        if (!fpDe.has(destino)) fpDe.set(destino,new Set());
-        fpDe.get(destino).add(chave); fpTotal.add(chave);
+        add(fpDe,destino).add(chave); fpTotal.add(chave);
+        add(fpItem,destino).add(r.item); fpItemTotal.add(r.item);
+      } else {
+        add(dpItem,destino).add(r.item); dpItemTotal.add(r.item);
       }
-      if (k.hoje) {
-        if (!hojeDe.has(destino)) hojeDe.set(destino,new Set());
-        hojeDe.get(destino).add(chave); hojeTotal.add(chave);
-      }
+      if (k.hoje) { add(hojeDe,destino).add(chave); hojeTotal.add(chave); }
     }
-    for (const [nome,dados] of resumo.linhas) { dados.fp=fpDe.get(nome) || new Set(); dados.hoje=hojeDe.get(nome) || new Set(); }
+    for (const [nome,dados] of resumo.linhas) {
+      dados.fp=fpDe.get(nome) || new Set(); dados.hoje=hojeDe.get(nome) || new Set();
+      dados.pct=iepePct((dpItem.get(nome)||new Set()).size,(fpItem.get(nome)||new Set()).size);
+    }
     resumo.total.fp=fpTotal; resumo.total.hoje=hojeTotal;
+    resumo.total.pct=iepePct(dpItemTotal.size,fpItemTotal.size);
     const blob=await desenharImagemVenceHoje(resumo,legendaImagemWhatsApp(registros,periodo),rotuloOrigensImagem(registros));
     const a=document.createElement('a'), url=URL.createObjectURL(blob);
     imagensGeradas.push(url);
-    a.className='button';a.href=url;a.download='Expedicao_por_tipo_servico_FP_vence_hoje_'+de+(de===ate?'':'_a_'+ate)+'.png';
-    a.textContent='Baixar imagem por serviço com FP e vence hoje';
-    el('pngHojeLinks').append(a);
-    status.textContent='Imagem por tipo de serviço (com FP e vence hoje) de '+periodo+' pronta para baixar e anexar no WhatsApp.';
+    a.className='button';a.href=url;a.download='Expedicao_por_tipo_servico_FP_vence_hoje_IEPE_'+de+(de===ate?'':'_a_'+ate)+'.png';
+    a.textContent='Baixar imagem por serviço com FP, vence hoje e IEPE';
+    anexarLinkImagem(el('pngHojeLinks'),a);
+    status.textContent='Imagem por tipo de serviço (com FP, vence hoje e IEPE) de '+periodo+' pronta para baixar e anexar no WhatsApp.';
   } catch (erro) { status.textContent='Não foi possível gerar a imagem: '+erro.message; }
   finally { botao.disabled=false; }
 }
@@ -1636,7 +1659,7 @@ async function gerarImagemServico(){
  if(consultaPendente){status.textContent='Aguarde o carregamento do período dos filtros principais.';return;}
  if(!registros.length){status.textContent='Nenhum objeto encontrado com os filtros principais.';return;}
  botao.disabled=true;status.textContent='Preparando imagem por tipo de serviço…';
- try{const [min,max]=registros.reduce(([a,b],r)=>[r.dia<a?r.dia:a,r.dia>b?r.dia:b],[registros[0].dia,registros[0].dia]);const dia=el('dia').value;const de=dia||el('dataInicio').value||min,ate=dia||el('dataFim').value||max;const dataBR=d=>d.split('-').reverse().join('/');const periodo=de===ate?dataBR(de):dataBR(de)+' a '+dataBR(ate);const resumo=resumoPorTipoServico(registros);const blob=await desenharImagemServico(resumo,legendaImagemWhatsApp(registros,periodo),rotuloOrigensImagem(registros));const a=document.createElement('a'),url=URL.createObjectURL(blob);imagensGeradas.push(url);a.className='button';a.href=url;a.download='Expedicao_por_servico_'+min+(min===max?'':'_a_'+max)+'.png';a.textContent='Baixar imagem por serviço';el('pngServicoLinks').replaceChildren(a);status.textContent='Imagem por tipo de serviço pronta para WhatsApp.';}catch(e){status.textContent=e.message;}finally{botao.disabled=false;}
+ try{const [min,max]=registros.reduce(([a,b],r)=>[r.dia<a?r.dia:a,r.dia>b?r.dia:b],[registros[0].dia,registros[0].dia]);const dia=el('dia').value;const de=dia||el('dataInicio').value||min,ate=dia||el('dataFim').value||max;const dataBR=d=>d.split('-').reverse().join('/');const periodo=de===ate?dataBR(de):dataBR(de)+' a '+dataBR(ate);const resumo=resumoPorTipoServico(registros);const blob=await desenharImagemServico(resumo,legendaImagemWhatsApp(registros,periodo),rotuloOrigensImagem(registros));const a=document.createElement('a'),url=URL.createObjectURL(blob);imagensGeradas.push(url);a.className='button';a.href=url;a.download='Expedicao_por_servico_'+min+(min===max?'':'_a_'+max)+'.png';a.textContent='Baixar imagem por serviço';el('pngServicoLinks').replaceChildren();anexarLinkImagem(el('pngServicoLinks'),a);status.textContent='Imagem por tipo de serviço pronta para WhatsApp.';}catch(e){status.textContent=e.message;}finally{botao.disabled=false;}
 }
 el('btnPngServico').addEventListener('click',gerarImagemServico);
 
@@ -1724,7 +1747,7 @@ async function gerarImagemExpedicao(){
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   imagensGeradas.push(url);
   a.className='button';a.href=url;a.download='IEPE_previa_por_unidade_'+de+(de===ate?'':'_a_'+ate)+'.png';a.textContent='Baixar imagem do IEPE (prévia)';
-  el('pngExpedicaoLinks').append(a);a.click();
+  anexarLinkImagem(el('pngExpedicaoLinks'),a);a.click();
   status.textContent='Imagem do IEPE (prévia) por unidade de destino de '+periodo+' pronta para baixar e anexar no WhatsApp.';
  }catch(e){status.textContent='Não foi possível gerar a imagem: '+e.message;}finally{btn.disabled=false;}
 }
