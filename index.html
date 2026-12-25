@@ -77,8 +77,12 @@ select,input[type=date],input[type=search],input[type=text],input[type=time]{wid
 select:focus,input:focus{outline:2px solid #b9d4f2;border-color:var(--azul)}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 16px}
 .cards.cards-3{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:1240px){.cards,.cards.cards-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:700px){.cards,.cards.cards-3{grid-template-columns:1fr 1fr}}
+.cards.cards-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+#vencBox table{margin-top:4px}
+#vencBox tr.venc-hoje td{background:#eef7ff;font-weight:700}
+#vencBox tr.venc-passado td{color:#b3261e}
+@media(max-width:1240px){.cards,.cards.cards-3,.cards.cards-5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.cards,.cards.cards-3,.cards.cards-5{grid-template-columns:1fr 1fr}}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:var(--shadow);border-top:4px solid var(--azul);margin:0;position:relative}
 .card .lbl{font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--mut);font-weight:800;line-height:1.3;display:block}
 .card strong{display:block;font-size:25px;font-weight:800;color:var(--navy);line-height:1.05;margin-top:8px;font-variant-numeric:tabular-nums}
@@ -220,7 +224,43 @@ tr.total td{background:#eef5fa;border-top:2px solid #c9dcec}
 @media(max-width:700px){#inteligenciaExpedicao .exp-bar{grid-template-columns:1fr auto}#inteligenciaExpedicao .exp-track{grid-column:1/-1;grid-row:2}}
 </style>
 <style>.colab-perfil{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:8px 0 4px}.colab-perfil>div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#f8fbfd}.colab-perfil span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.3px;color:var(--mut);font-weight:800}.colab-perfil b{display:block;font-size:12.5px;color:var(--navy);margin-top:3px;word-break:break-word}</style>
-</head>
+<style>
+#monitorVencimento .filters{margin:10px 0 14px;align-items:start}
+#vencFormBusca{display:grid;gap:5px;min-width:0;align-self:start;margin:0}
+#vencFormBusca input{width:100%;min-width:0;box-sizing:border-box}
+#vencFormBusca .venc-search-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#vencFormBusca button{min-width:0;padding:8px 5px;font-size:12px;white-space:nowrap}
+@media(max-width:700px){#vencFormBusca{grid-column:1/-1}}
+#cardsDesfecho,#cardsRecebimento,#cardsEntrega{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1240px){#cardsDesfecho,#cardsRecebimento,#cardsEntrega{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#monitorVencimento .card,#cardsHistorico .card,#cardsDesfecho .card,#cardsRecebimento .card,#cardsEntrega .card,#cardsCruzamento .card{min-height:94px}
+[data-novo-card]{display:block;text-align:left;width:100%;overflow-wrap:anywhere} [data-novo-card] .card-exp{display:block;font-weight:500} [data-novo-card]:hover{background:#f5f9fc}
+#monitorVencimento .card.active{outline:2px solid #0b5aa5;outline-offset:-2px}
+#vencDatas .venc-chart{display:flex;align-items:stretch;gap:5px;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:6px 6px 11px;border:1px solid #d7e2ed;border-radius:12px;background:#f8fbfe}
+#vencDatas .venc-chart-item{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;flex:1 0 86px;max-width:124px;min-width:86px;height:218px;gap:0;background:transparent;color:#17324a;border:1px solid transparent;border-radius:8px;padding:6px 4px;font-size:12px;box-sizing:border-box}
+#vencDatas .venc-chart-item:hover{background:#eaf1f8}
+#vencDatas .venc-chart-item.active{background:#e3eef9;border-color:#0b5aa5;box-shadow:inset 0 0 0 1px #0b5aa5}
+#vencDatas .venc-chart-item:focus-visible{outline:2px solid #0b5aa5;outline-offset:-2px}
+#vencDatas .venc-chart-col{display:flex;flex:1;min-height:0;flex-direction:column;justify-content:flex-end;align-items:center;width:100%;border-bottom:1px solid #cbdbe8}
+#vencDatas .venc-chart-count{font-size:14px;line-height:20px;white-space:nowrap;font-weight:850;color:#17324a;font-variant-numeric:tabular-nums}
+#vencDatas .venc-chart-bar{display:block;background:#258557;width:65%;max-width:55px;border-radius:5px 5px 0 0}
+#vencDatas .vencido .venc-chart-bar,#vencDatas .venc-legend .vencido{background:#bb3b32}
+#vencDatas .hoje .venc-chart-bar,#vencDatas .venc-legend .hoje{background:#e2a521}
+#vencDatas .futuro .venc-chart-bar,#vencDatas .venc-legend .futuro{background:#258557}
+#vencDatas .venc-chart-date{font-weight:700;line-height:18px;margin-top:5px;white-space:nowrap;font-size:11px;color:#17324a}
+#vencDatas .venc-legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:8px 0 4px;font-size:11px;color:#53677b}
+#vencDatas .venc-legend span{display:inline-flex;align-items:center;gap:5px}
+#vencDatas .venc-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+
+.exp-paginacao{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:9px 0}
+.exp-paginacao button:disabled{opacity:.45}
+#vencBox table,#historicoExpDetalhe table,#desfechoExpDetalhe table{min-width:720px}
+#vencBox .scroll,#historicoExpDetalhe .scroll,#desfechoExpDetalhe .scroll{max-height:480px;overflow:auto}
+#vencBox th,#historicoExpDetalhe th,#desfechoExpDetalhe th{position:sticky;top:0;z-index:1}
+.exp-drill{margin-top:14px;padding:12px;border:1px solid #d7e2ed;border-radius:12px;background:#f8fbfe}
+.exp-code{font-weight:700;color:#0b5595;text-decoration:underline;background:none!important;border:0!important;padding:2px!important;cursor:pointer}
+@media(max-width:620px){#monitorVencimento .cards-3,#cardsHistorico{grid-template-columns:repeat(1,minmax(0,1fr))}#vencDatas .venc-chart-item{flex-basis:82px;min-width:82px;height:218px}#monitorVencimento .filters{grid-template-columns:repeat(2,minmax(0,1fr))}#monitorVencimento .filters label{min-width:0}#monitorVencimento .filters select,#monitorVencimento .filters input{max-width:100%;width:100%;min-width:0}}
+</style></head>
 <body><div id="rtSemJs" style="margin:0;padding:18px 20px;background:#fff3c4;color:#5a3b00;border-bottom:4px solid #d5a700;font:15px/1.5 Arial,Helvetica,sans-serif"><b style="display:block;font-size:18px;margin-bottom:6px">&#9888;&#65039; O painel n&atilde;o est&aacute; executando neste visualizador</b>Este visualizador (OneDrive, WhatsApp ou o app de Arquivos) n&atilde;o executa o painel. Por isso o <b>hist&oacute;rico de rastreio</b> e os <b>bot&otilde;es de imagem</b> n&atilde;o aparecem.<br><b>NO ANDROID:</b> toque em &#8942; (ou segure o arquivo) &rarr; <b>Abrir com</b> &rarr; <b>Chrome</b>.<br><b>NO IPHONE:</b> toque em Compartilhar &rarr; <b>Abrir no Safari</b> (ou salve em Arquivos e abra pelo Safari).<br>Se baixou do OneDrive, primeiro toque em <b>Baixar</b> e depois abra pelo navegador (Chrome / Safari).</div><script>document.getElementById("rtSemJs")?.remove()</script>
 <header class="topbar">
 <button type="button" id="menu" class="menu" aria-label="Abrir menu" aria-controls="barra" aria-expanded="false">☰</button>
@@ -236,6 +276,8 @@ tr.total td{background:#eef5fa;border-top:2px solid #c9dcec}
 <a href="#atualizar">Atualizar dados</a>
 <a href="#rastreio">Rastreamento e prazo</a>
 <a href="#indicadores">Indicadores e IEPE</a>
+<a href="#desfecho">Resultado dos objetos</a>
+<a href="#monitorVencimento">Monitor de vencimentos</a>
 <a href="#colaboradores">Produtividade dos colaboradores</a>
 <a href="#filtros">Filtros do painel</a>
 <details class="nav-extra"><summary>Mais opções</summary><div class="nav-extra-links">
@@ -328,9 +370,34 @@ tr.total td{background:#eef5fa;border-top:2px solid #c9dcec}
 <label>Plano (Importação/Exportação)<select id="plano"></select></label>
 </div>
 </section>
+<style>
+.recorte-barra{position:sticky;top:var(--tb-h,64px);z-index:15;margin:0 auto 14px;padding:10px 16px 12px;background:#fffbea;border:1px solid #e2c459;border-left:6px solid #d5a700;border-radius:14px;box-shadow:0 6px 16px rgba(8,58,103,.14);font-size:12.5px}
+.recorte-barra[hidden]{display:none}
+.recorte-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.recorte-cab>b{color:#7a5a00;letter-spacing:.4px;white-space:nowrap}
+.recorte-cab>button{margin-left:auto}
+.recorte-contas{margin-left:auto;color:#5a4200}
+.recorte-contas b{color:#17324a}
+.recorte-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.recorte-chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #e2c459;border-radius:999px;padding:2px 3px 2px 9px;color:#6a5200;font-size:12px}
+.recorte-chip b{color:#17324a}
+.recorte-chip button{width:18px;height:18px;border:0;border-radius:50%;background:#f6e7b3;color:#6a5200;font:700 12px/1 Arial,Helvetica,sans-serif;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.recorte-chip button:hover{background:#e9c951;color:#3a2b00}
+@media(max-width:700px){.recorte-barra{padding:8px 10px;border-radius:12px}.recorte-cab>b{font-size:11px}.recorte-contas{margin-left:0;font-size:11.5px}.recorte-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}.recorte-chip{white-space:nowrap}}
+</style>
+<div id="recorteBarra" class="recorte-barra" hidden role="region" aria-label="Recorte aplicado ao painel inteiro">
+<div class="recorte-cab"><b>RECORTE APLICADO AO PAINEL INTEIRO</b><span id="recorteContas" class="recorte-contas"></span><button type="button" id="recorteLimpar">Limpar filtros</button></div>
+<div id="recorteChips" class="recorte-chips"></div>
+</div>
 <section class="panel" id="indicadores">
 <h2>Indicadores da expedição <span class="tag" id="tagIndicadores">DP · FP · IEPE</span><button type="button" class="share-btn rt-img-bt" title="Gerar imagem desta se&ccedil;&atilde;o para WhatsApp" aria-label="Gerar imagem desta se&ccedil;&atilde;o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></button></h2>
 <div class="sec-tools"><span class="mini" id="notaIepe">IEPE (prévia) = dentro do prazo ÷ (dentro + fora do prazo). Meta 98,05% · entre a meta e 91,00% amarelo · abaixo de 91,00% vermelho. Clique em um cartão para abrir os objetos no detalhamento.</span></div>
+<h3>Expedição efetiva — histórico dos centros</h3>
+<p class="mini">Objetos postais distintos por centro e período de leitura, com situação Finalizado e evento RO no CSV. O volume independe do rastreamento e dos demais filtros. Um objeto expedido por dois centros conta em ambos, mas uma única vez no total geral.</p>
+<div class="cards cards-3" id="cardsHistorico"></div>
+<p id="historicoExpNota" class="mini" role="status"></p>
+<div id="historicoExpDetalhe" hidden></div>
+<h3>Indicadores do recorte operacional</h3>
 <div class="cards cards-3" id="cardsCentros"></div>
 <div class="cards" id="cardsDpFp"></div>
 <div class="cards" aria-label="Totais do recorte">
@@ -340,6 +407,42 @@ tr.total td{background:#eef5fa;border-top:2px solid #c9dcec}
 <div class="card"><span class="lbl">Objetos com mais de um destino</span><strong id="conflitos">0</strong></div>
 <div class="card"><span class="lbl">Destinos identificados</span><strong id="destinosIdentificados">0</strong></div>
 </div>
+</section>
+<section class="panel" id="desfecho">
+<h2>Resultado dos objetos <span class="tag" id="tagDesfecho">expedidos · tratados · prazos</span><button type="button" class="share-btn rt-img-bt" title="Gerar imagem desta se&ccedil;&atilde;o para WhatsApp" aria-label="Gerar imagem desta se&ccedil;&atilde;o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></button></h2>
+<p class="mini">Considera objetos postais distintos com expedição finalizada (RO) no recorte dos filtros principais. Chegada confirmada por CMT ou evidência operacional no destino após a expedição. Ausência de evidência não significa ausência física. Os cartões de totalização e seus subconjuntos são complementares; não some cartões de grupos diferentes nem totais aos respectivos subtotais.</p>
+<h3>Base de acompanhamento</h3>
+<div class="cards" id="cardsDesfecho"></div>
+<h3>Recebimento no destino</h3>
+<div class="cards" id="cardsRecebimento"></div>
+<h3>Entrega e baixa final</h3>
+<div class="cards" id="cardsEntrega"></div>
+<h3>Recebimento × entrega</h3>
+<div class="cards cards-3" id="cardsCruzamento"></div>
+<p class="mini">Os cruzamentos distinguem recebimento evidenciado, entrega efetiva e objetos sem baixa final. Os cartões de entrega sem chegada evidenciada identificam casos em que o rastreio não comprova a chegada ao destino informado na expedição; isso não significa ausência física. Devolução ao remetente não é entrega ao destinatário. Em caso de destinos distintos na última expedição com o mesmo horário, o recebimento fica sem confirmação.</p>
+<div id="desfechoExpDetalhe" hidden></div>
+</section>
+<section class="panel" id="monitorVencimento">
+<h2>Monitor de vencimentos <span class="tag" id="vencTitulo">prazos de entrega</span></h2>
+<p class="mini">Objetos do recorte principal com data máxima de entrega e sem baixa final. Hoje é a data local do dispositivo. Filtre e selecione uma data para identificar antecipadamente a carga de trabalho de cada unidade.</p>
+<div class="filters">
+<label>Tipo de unidade (destino)<select id="vencTipo"><option value="">Todos</option></select></label>
+<label>Unidade de destino<select id="vencDestino"><option value="">Todas</option></select></label>
+<label>Situação de prazo<select id="vencStatus"><option value="">Todos</option><option value="vencido">VENCIDO</option><option value="hoje">VENCE HOJE</option><option value="futuro">A VENCER</option></select></label>
+<label>Data de vencimento<select id="vencData"><option value="">Todas as datas</option></select></label>
+<form id="vencFormBusca" class="venc-search" role="search" aria-label="Pesquisar objeto no monitor">
+<label for="vencBusca">Código do objeto</label>
+<input type="search" id="vencBusca" placeholder="Pesquisar código" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<div class="venc-search-actions"><button type="submit" class="primary" id="vencPesquisar">Pesquisar</button><button type="button" id="vencLimparBusca">Limpar</button></div>
+</form>
+</div>
+<div class="cards cards-3" id="vencCards"></div>
+<h3>Vencimentos por data — quantidade de objetos</h3>
+<div id="vencDatas"></div>
+<h3>Objetos por vencimento</h3>
+<div class="sec-tools"><button type="button" id="vencLimpar">Limpar filtros do monitor</button><button type="button" id="vencCSV">Exportar CSV do monitor</button></div>
+<div id="vencBox"></div>
+<p class="mini" id="vencNota" role="status"></p>
 </section>
 <form class="panel" id="formObjeto" role="search">
 <h2>Pesquisar pelo código do objeto</h2>
@@ -742,6 +845,31 @@ function registrosVisiveis(situacao=el('situacao').value) {
   selecionados.situacao=situacao;
   return base.filter(r=>correspondeObjeto(r,buscaObjetoAtiva) && recorteDataValido(r) && campos.every(c=>corresponde(r,c,selecionados[c])));
 }
+function totaisBaseRecorte(){if(_recorteBase.n!==base.length)_recorteBase={n:base.length,uniq:new Set(base.map(r=>r.item)).size};return _recorteBase;}
+let _recorteBase={n:-1,uniq:0};
+function rotuloRecorteCampo(id){const c=el(id),l=c&&c.closest('label');return l?String((l.childNodes[0]&&l.childNodes[0].textContent)||'').trim():'';}
+function valorRecorteCampo(id){const c=el(id);if(!c)return '';if(id==='buscaObjeto')return buscaObjetoAtiva||'';if(c.type==='date')return c.value?c.value.split('-').reverse().join('/'):'';if(c.tagName==='SELECT'){const o=c.selectedOptions&&c.selectedOptions[0];return o&&c.value?String(o.textContent||c.value).trim():'';}return String(c.value||'').trim();}
+function limparCampoRecorte(id){const c=el(id);if(!c)return;if(id==='buscaObjeto'){c.value='';buscaObjetoAtiva='';render();return;}c.value='';if(id==='dataInicio'||id==='dataFim'){const av=el('avisoDatas');if(av)av.textContent='';}c.dispatchEvent(new Event('change',{bubbles:true}));}
+function atualizarBarraRecorte(visiveis){
+  const barra=el('recorteBarra');if(!barra)return;
+  const itens=[];
+  const empilha=(id,rot)=>{const val=valorRecorteCampo(id);if(val)itens.push({id,rot:rot||rotuloRecorteCampo(id)||id,val});};
+  for(const id of ['dataInicio','dataFim',...campos]) empilha(id);
+  empilha('buscaObjeto','Busca pelo objeto');
+  barra.hidden=!itens.length;
+  if(!itens.length)return;
+  const t=totaisBaseRecorte();
+  const lista=visiveis||[];
+  const unicos=new Set(lista.map(r=>r.item)).size;
+  el('recorteChips').innerHTML=itens.map(x=>'<span class="recorte-chip"><span>'+esc(x.rot)+':</span> <b>'+esc(x.val)+'</b><button type="button" data-limpar="'+x.id+'" title="Remover este filtro" aria-label="Remover '+esc(x.rot)+'">×</button></span>').join('');
+  let conta='<b>'+formato.format(unicos)+'</b> de '+formato.format(t.uniq)+' objetos · <b>'+formato.format(lista.length)+'</b> de '+formato.format(base.length)+' leituras';
+  try{const cls=window.RT&&window.RT.classificar?classificarItens(new Set(lista.map(r=>r.item))):null;if(cls&&(cls.dp+cls.fp)>0)conta+=' · <b>'+formato.format(cls.fp)+'</b> fora do prazo';}catch(e){}
+  el('recorteContas').innerHTML=conta;
+}
+function ajustarAlturaTopbar(){const t=document.querySelector('.topbar');if(t)document.documentElement.style.setProperty('--tb-h',(t.offsetHeight||64)+'px');}
+window.addEventListener('resize',ajustarAlturaTopbar);
+el('recorteChips').addEventListener('click',e=>{const b=e.target.closest('button[data-limpar]');if(!b)return;limparCampoRecorte(b.dataset.limpar);});
+el('recorteLimpar').addEventListener('click',limparFiltros);
 function atualizarResumoFiltros() {
   const ativos=campos.filter(c=>el(c).value).length+(el('dataInicio').value?1:0)+(el('dataFim').value?1:0)+(buscaObjetoAtiva?1:0);
   el('resumoFiltros').textContent=ativos?ativos+' filtro(s) ativo(s)':'Nenhum filtro ativo';
@@ -757,6 +885,7 @@ function limparFiltros() {
 }
 el('limparFiltros').addEventListener('click',limparFiltros);
 el('btnLimparFiltrosLateral')?.addEventListener('click',()=>{menu(false);limparFiltros();});
+ajustarAlturaTopbar();window.addEventListener('load',ajustarAlturaTopbar);
 /* ===== Produtividade na expedição (colaboradores) ===== */
 let COLAB_FILTRO='';
 function _colDhms(s){const m=/(\d{2})\/(\d{2})\/(\d{4})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(s||''));return m?Date.UTC(+m[3],+m[2]-1,+m[1],+m[4],+m[5],+(m[6]||0)):NaN;}
@@ -1151,11 +1280,13 @@ el('expGerarRelatorio')?.addEventListener('click',gerarRelatorioExpedicaoUnidade
 el('expCopiarRelatorio')?.addEventListener('click',async()=>{const t=el('expRelatorio').value;if(!t){gerarRelatorioExpedicaoUnidade();}try{await navigator.clipboard.writeText(el('expRelatorio').value);el('expInfo').textContent+=' · Relatório copiado.';}catch(e){el('expRelatorio').focus();el('expRelatorio').select();document.execCommand('copy');}});
 el('expBaixarTXT')?.addEventListener('click',()=>{if(!el('expRelatorio').value)gerarRelatorioExpedicaoUnidade();const blob=new Blob([el('expRelatorio').value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Relatorio_Expedicao_Unidade_'+new Date().toISOString().slice(0,10)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),4000);});
 
-window.atualizarPainelExpedicao=()=>{try{renderInteligenciaExpedicao(registrosVisiveis());}catch(e){console.error('Inteligência da expedição',e);}};
+window.atualizarPainelExpedicao=()=>{try{const v=registrosVisiveis();renderInteligenciaExpedicao(v);renderDesfecho(v);}catch(e){console.error('Inteligência da expedição',e);}};
 function render() {
   limparImagens();
   atualizarResumoFiltros();
   const visiveis=registrosVisiveis();
+  atualizarBarraRecorte(visiveis);
+  ajustarAlturaTopbar();
   renderColaboradores(visiveis);
   const unicos=new Set(visiveis.map(r=>r.item)).size;
   const statusBusca=el('statusBuscaObjeto');
@@ -1173,10 +1304,12 @@ function render() {
   window.RECORTE_ITENS=new Set(visiveis.map(r=>r.item));
   window.RECORTE_ORIGENS=[...new Set(visiveis.map(r=>r.origem))];
   window.RECORTE_DIAS=[...new Set(visiveis.map(r=>r.dia))];
+  renderHistoricoExpedicao();
   renderIndicadores(visiveis);
   renderUnidades(visiveis);
   renderServicosTipo(visiveis);
   renderInteligenciaExpedicao(visiveis);
+  renderDesfecho(visiveis);
 
   const gruposServ=resumir(visiveis.map(r=>({...r,chave:JSON.stringify([r.cesta,r.servico])})),'chave');
   const itensServ=new Map();
@@ -2168,6 +2301,8 @@ async function salvarPainel() {
   const copia=modelo.cloneNode(true);
   const filtros=Object.fromEntries([...campos,'dataInicio','dataFim','situacaoOperacao','dimensao'].map(c=>[c,el(c).value]));
   filtros.buscaObjeto=buscaObjetoAtiva;
+  filtros.monitor=Object.fromEntries(['vencTipo','vencDestino','vencStatus','vencData'].map(c=>[c,el(c).value]));
+  filtros.monitor.vencBusca=vencBuscaAtiva;
   const dados={data:new Date().toISOString(),lotes:[...lotes],filtros};
   status.textContent='Preparando a cópia com o histórico do rastreio…';
   let comRastreio=0;
@@ -2320,7 +2455,7 @@ function classificarItens(itens){
   const r={total:itens.size,dp:0,fp:0,sem:0,aberto:0,vencido:0,hoje:0};
   for(const c of itens){
     const k=RT&&RT.classificar?RT.classificar(c):null;
-    if(!k){r.sem++;continue;}
+    if(!k||k.sit==='Sem consulta'||!k.max){r.sem++;continue;}
     if(k.late){r.fp++;if(k.fim){}else r.vencido++;}
     else{r.dp++;if(!k.fim)r.aberto++;}
     if(k.hoje)r.hoje++;
@@ -2328,12 +2463,220 @@ function classificarItens(itens){
   r.pct=iepePct(r.dp,r.fp);
   return r;
 }
+// Bases independentes: CSV de saída (imutável pelo rastreio) e eventos consultados.
+function codigoPostalExp(c){return /^[A-Z]{2}\d{9}[A-Z]{2}$/.test(String(c||'').trim().toUpperCase());}
+function leituraFinalExp(r){return r.situacao==='FINALIZADO'&&normalizar(r.evento||'')==='RO';}
+function expedidoReal(r){return leituraFinalExp(r)&&codigoPostalExp(r.item);}
+function dataBR(data){return /^\d{4}-\d{2}-\d{2}$/.test(data||'')?data.split('-').reverse().join('/'):'—';}
+function dataPrazoValida(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return false;const t=Date.parse(d+'T00:00:00Z');return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===d;}
+function diaMonitor(){return new Date().toLocaleDateString('sv');}
+function diasMonitor(d,hoje=diaMonitor()){return Math.round((Date.parse(d+'T00:00:00Z')-Date.parse(hoje+'T00:00:00Z'))/86400000);}
+function statusMonitor(dias){return dias<0?'vencido':dias===0?'hoje':'futuro';}
+function prazoTexto(d){return d<0?'VENCIDO · '+(-d)+' dia(s)':d===0?'VENCE HOJE':'A VENCER · '+d+' dia(s)';}
+function recorteHistoricoExp(){const dia=el('dia').value;return base.filter(r=>(!dia||r.dia===dia)&&recorteDataValido(r));}
+function agruparExpedidos(regs){
+ const map=new Map();
+ for(const r of regs){if(!expedidoReal(r))continue;const c=r.item.trim().toUpperCase();if(!map.has(c))map.set(c,[]);map.get(c).push(r);}
+ return map;
+}
+function cardNovo(id,titulo,n,classe='',nota='',ativo=false){
+ return '<button type="button" class="card clicavel '+classe+(ativo?' active':'')+'" data-novo-card="'+esc(id)+'"><span class="lbl">'+esc(titulo)+'</span><strong>'+formato.format(n)+'</strong><span class="card-exp">'+esc(nota)+'</span></button>';
+}
+function selecionarExpedicao(regs){
+ // Última leitura finalizada do código. Empates com destinos distintos são ambíguos.
+ let maior=-Infinity,selecionadas=[];
+ for(const r of regs){const t=expDataHoraBR(r.leitura)||Date.parse(r.dia+'T00:00:00');if(t>maior){maior=t;selecionadas=[r];}else if(t===maior)selecionadas.push(r);}
+ const r=selecionadas[0],destinos=[...new Set(selecionadas.map(x=>expNormUnidade(x.destino)))];
+ return {r,t:maior,ambiguo:destinos.length!==1||!destinos[0]||destinos[0]==='DESTINO NAO INFORMADO'};
+}
+function desfechoObjeto(regs,k){
+ const {r,t,ambiguo}=selecionarExpedicao(regs);
+ const ev=k&&Array.isArray(k.ev)?k.ev:[],conhecido=ev.length>0&&k.sit!=='Sem consulta';
+ const prazo=conhecido&&dataPrazoValida(k.max)?k.max:'';
+ const prazoFim=prazo?Date.parse(prazo+'T23:59:59.999'):0;
+ const fimBruto=conhecido&&k.fim?Date.parse(k.fim):0;
+ const fimT=Number.isFinite(fimBruto)&&fimBruto>=t?fimBruto:0;
+ const finalEvt=fimT?ev.filter(e=>Date.parse(e[0])===fimT).filter(e=>['BDE','BDI','BDR'].includes(String(e[3]||'').toUpperCase())):[];
+ const devolvido=finalEvt.some(e=>Number(e[4])===23&&/DISTRIBUIDO AO REMETENTE/.test(normalizar([e[2],e[8]].filter(Boolean).join(' '))));
+ const entregue=!devolvido&&finalEvt.some(e=>Number(e[4])===1&&/ENTREGUE/.test(normalizar([e[2],e[8]].filter(Boolean).join(' '))));
+ // A chegada exige evento evidenciando presença no destino após a última leitura de expedição.
+ // Um evento em trânsito ou expedição de outra unidade não implica recebimento.
+ let chegada=0,tipoChegada='';
+ if(conhecido&&!ambiguo&&Number.isFinite(t)){
+   const dst=expNormUnidade(r.destino),src=expNormUnidade(r.origem);
+   const ops=new Set(['OEC','BDE','BDI','BDR','LDI','IT','CMR','CAR','RO','DO']);
+   const candidatas=[];
+   if(dst!==src)for(const e of ev){
+     const ts=Date.parse(e[0]),cod=String(e[3]||'').toUpperCase().trim(),txt=normalizar([e[2],e[8]].filter(Boolean).join(' '));
+     if(!Number.isFinite(ts)||ts<=t||(fimT&&ts>fimT)||expNormUnidade(e[1])!==dst)continue;
+     if(/EM TRANSITO|PARTIDA DE MEIO DE TRANSPORTE|CHEGADA DE MEIO DE TRANSPORTE|ESTORN|ETIQUETA EMITIDA/.test(txt))continue;
+     const formal=cod==='CMT'&&/OBJETO\/UNITIZADOR DESEMBARCADO/.test(txt);
+     const op=ops.has(cod)||/SAIU PARA ENTREGA|ENTREGUE|AGUARDANDO RETIRADA|PASSAGEM INTERNA|TENTATIVA DE ENTREGA|ENTREGA NAO EFETUADA|OBJETO CONFERIDO/.test(txt);
+     if(formal||op)candidatas.push({ts,tipo:formal?'CMT':'Evidência operacional'});
+   }
+   candidatas.sort((a,b)=>a.ts-b.ts||Number(b.tipo==='CMT')-Number(a.tipo==='CMT'));
+   if(candidatas.length){chegada=candidatas[0].ts;tipoChegada=candidatas[0].tipo;}
+ }
+ const recebimento=!chegada?'sem':!prazo?'semPrazo':chegada<=prazoFim?'dp':'fp';
+ const entrega=!conhecido?'semRastreio':entregue?(prazo?(fimT<=prazoFim?'dp':'fp'):'semPrazo'):fimT?'outraBaixa':'aberto';
+ return {item:r.item,r,conhecido,prazo,chegada,tipoChegada,recebimento,entrega,fimT,ambiguo};
+}
+let expDiaRef=diaMonitor();
+const expGrupoDefs={
+ total:['Objetos expedidos','', 'RO finalizado · códigos distintos'],
+ tratados:['Rastreamento consultado','', 'Histórico de eventos disponível'],
+ semRastreio:['Sem rastreamento consultado','', 'Ainda sem histórico de eventos'],
+ comPrazo:['Objetos com prazo informado','', 'Consultados com data máxima válida'],
+ recDP:['Recebidos dentro do prazo','ok','Chegada evidenciada até a data máxima'],
+ recFP:['Recebidos fora do prazo','pend','Chegada evidenciada após a data máxima'],
+ recSem:['Sem chegada evidenciada','destaque','Inclui objetos ainda sem rastreio'],
+ recSemPrazo:['Recebidos sem prazo informado','','Chegada evidenciada, sem data máxima'],
+ entDP:['Entregues dentro do prazo','ok','Entrega efetiva ao destinatário'],
+ entFP:['Entregues fora do prazo','pend','Entrega efetiva ao destinatário'],
+ entSemPrazo:['Entregues sem prazo informado','','Entrega confirmada, sem data máxima'],
+ outraBaixa:['Outras baixas finais','','Ex.: distribuído ao remetente'],
+ aberto:['Sem baixa final · consultados','destaque','Total em aberto, inclusive sem prazo informado'],
+ abertoDP:['Sem baixa final · prazo vigente','ok','Inclui os objetos que vencem hoje'],
+ abertoFP:['Vencidos sem baixa final','pend','Prazo máximo já ultrapassado'],
+ entNaoConsultado:['Sem rastreio para avaliar','','Sem informação de entrega'],
+ dpdp:['Recebidos no prazo e entregues no prazo','ok','Última milha dentro do prazo'],
+ dpfp:['Recebidos no prazo e entregues fora do prazo','pend','Prazo perdido após recebimento'],
+ semRecEntDP:['Entregues no prazo · sem chegada evidenciada','ok','Entrega confirmada; chegada não evidenciada'],
+ semRecEntFP:['Entregues fora do prazo · sem chegada evidenciada','pend','Entrega atrasada; chegada não evidenciada'],
+ recDPAberto:['Recebidos no prazo · sem baixa final','destaque','Acompanhar distribuição'],
+ recFPAberto:['Recebidos fora do prazo · sem baixa final','pend','Acompanhar distribuição']
+};
+const expGruposPred={
+ total:x=>true,tratados:x=>x.conhecido,semRastreio:x=>!x.conhecido,comPrazo:x=>x.conhecido&&dataPrazoValida(x.prazo),
+ recDP:x=>x.recebimento==='dp',recFP:x=>x.recebimento==='fp',recSem:x=>x.recebimento==='sem',recSemPrazo:x=>x.recebimento==='semPrazo',
+ entDP:x=>x.entrega==='dp',entFP:x=>x.entrega==='fp',entSemPrazo:x=>x.entrega==='semPrazo',outraBaixa:x=>x.entrega==='outraBaixa',aberto:x=>x.entrega==='aberto',entNaoConsultado:x=>x.entrega==='semRastreio',abertoDP:x=>x.entrega==='aberto'&&dataPrazoValida(x.prazo)&&x.prazo>=expDiaRef,abertoFP:x=>x.entrega==='aberto'&&dataPrazoValida(x.prazo)&&x.prazo<expDiaRef,
+ dpdp:x=>x.recebimento==='dp'&&x.entrega==='dp',dpfp:x=>x.recebimento==='dp'&&x.entrega==='fp',semRecEntDP:x=>x.recebimento==='sem'&&x.entrega==='dp',semRecEntFP:x=>x.recebimento==='sem'&&x.entrega==='fp',recDPAberto:x=>x.recebimento==='dp'&&x.entrega==='aberto',recFPAberto:x=>x.recebimento==='fp'&&x.entrega==='aberto'
+};
+let expHistMap=new Map(),expOutcomes=[],expHistAberto='',expDesfAberto='',expHistPag=0,expDesfPag=0;
+function exportarExpCSV(cab,linhas,nome){
+ const q=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';
+ baixarArquivo('\ufeff'+[cab,...linhas].map(r=>r.map(q).join(';')).join('\r\n'),nome,'text/csv;charset=utf-8');
+}
+function expDataHora(t){return t?new Date(t).toLocaleString('pt-BR'):'—';}
+function expTabelaPaginada(box,cab,linhas,pagina,opcoes){
+ const tam=50,tot=Math.max(1,Math.ceil(linhas.length/tam)),pag=Math.max(0,Math.min(tot-1,pagina));
+ const linhasPagina=linhas.slice(pag*tam,(pag+1)*tam);
+ box.innerHTML=(opcoes.titulo?'<h3>'+esc(opcoes.titulo)+'</h3>':'')+
+ '<div class="exp-paginacao">'+(opcoes.fechar?'<button type="button" data-exp-acao="fechar">Fechar lista</button>':'')+
+ (opcoes.exportar?'<button type="button" data-exp-acao="csv">Exportar todos (CSV)</button>':'')+
+ '<button type="button" data-exp-acao="prev" '+(!pag?'disabled':'')+'>Anterior</button><button type="button" data-exp-acao="next" '+(pag>=tot-1?'disabled':'')+'>Próxima</button><span class="mini">'+formato.format(linhas.length)+' objeto(s) · página '+(pag+1)+' de '+tot+'</span></div>'+
+ '<div class="scroll"><table><thead><tr>'+cab.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+
+ (linhasPagina.length?linhasPagina.map(r=>'<tr>'+r.map((v,i)=>i===0?'<td><button class="exp-code" type="button" data-exp-code="'+esc(v)+'">'+esc(v)+'</button></td>':'<td>'+esc(v)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+cab.length+'">Nenhum objeto neste recorte.</td></tr>')+'</tbody></table></div>';
+ box.onclick=e=>{const c=e.target.closest('[data-exp-code]');if(c){if(window.RT)window.RT.mostrarHistorico(c.dataset.expCode);return;}const b=e.target.closest('[data-exp-acao]');if(!b)return;switch(b.dataset.expAcao){case 'fechar':opcoes.fechar?.();break;case 'csv':opcoes.exportar?.();break;case 'prev':opcoes.pagina(pag-1);break;case 'next':opcoes.pagina(pag+1);break;}};
+ return pag;
+}
+function renderHistoricoExpedicao(){
+ const regs=recorteHistoricoExp(),map=agruparExpedidos(regs),nomes=principais.slice(0,3);
+ expHistMap=new Map(nomes.map(n=>[n,new Map()]));
+ for(const [c,rs] of map)for(const r of rs){const m=expHistMap.get(r.grupoOrigem);if(m){if(!m.has(c))m.set(c,[]);m.get(c).push(r);}}
+ const origens=new Set([...expHistMap.values()].flatMap(m=>[...m.keys()]));
+ const fora=new Set(regs.filter(r=>leituraFinalExp(r)&&!codigoPostalExp(r.item)).map(r=>r.item));
+ el('cardsHistorico').innerHTML=nomes.map(n=>cardNovo('hist:'+n,n,expHistMap.get(n).size,'',regs.some(r=>r.grupoOrigem===n)?'Objetos efetivamente expedidos':'Sem extração deste centro no período')).join('');
+ el('historicoExpNota').textContent='Total distinto dos três centros: '+formato.format(origens.size)+' · '+formato.format(fora.size)+' códigos finalizados fora do padrão postal (não somados).'+(map.size>origens.size?' Há '+formato.format(map.size-origens.size)+' objetos exclusivos de outras origens.':'');
+ renderHistoricoExpDetalhe();
+}
+function renderHistoricoExpDetalhe(){
+ const box=el('historicoExpDetalhe');box.hidden=!expHistAberto;if(!expHistAberto)return;
+ box.className='exp-drill';
+ const cab=['Código do objeto','Centro','Destino(s)','Data(s) da expedição'];
+ const dados=[...(expHistMap.get(expHistAberto)||new Map())].sort((a,b)=>a[0].localeCompare(b[0])).map(([c,rs])=>[c,expHistAberto,[...new Set(rs.map(r=>r.destino.split(' · ')[0]))].sort().join(' / '),[...new Set(rs.map(r=>r.dia))].sort().map(dataBR).join(' / ')]);
+ expHistPag=expTabelaPaginada(box,cab,dados,expHistPag,{titulo:'Expedição efetiva · '+expHistAberto,fechar:()=>{expHistAberto='';box.hidden=true;},pagina:p=>{expHistPag=p;renderHistoricoExpDetalhe();},exportar:()=>exportarExpCSV(cab,dados,'Expedicao_historica.csv')});
+}
+function renderDesfecho(visiveis){
+ expDiaRef=diaMonitor();
+ const map=agruparExpedidos(visiveis||[]);
+ expOutcomes=[...map].map(([c,rs])=>desfechoObjeto(rs,classeRT(c)));
+ const renderGrupo=(id,keys)=>{el(id).innerHTML=keys.map(k=>{const [tit,cls,nota]=expGrupoDefs[k];return cardNovo('out:'+k,tit,expOutcomes.filter(expGruposPred[k]).length,cls,nota);}).join('');};
+ renderGrupo('cardsDesfecho',['total','tratados','semRastreio','comPrazo']);
+ renderGrupo('cardsRecebimento',['recDP','recFP','recSem','recSemPrazo']);
+ renderGrupo('cardsEntrega',['entDP','entFP','entSemPrazo','outraBaixa','aberto','abertoDP','abertoFP','entNaoConsultado']);
+ renderGrupo('cardsCruzamento',['dpdp','dpfp','recDPAberto','recFPAberto','semRecEntDP','semRecEntFP']);
+ el('tagDesfecho').textContent=formato.format(expOutcomes.length)+' expedidos · '+formato.format(expOutcomes.filter(x=>x.conhecido).length)+' consultados';
+ renderDesfechoExpDetalhe();
+ atualizarMonitorVenc(visiveis||[]);
+}
+function renderDesfechoExpDetalhe(){
+ const box=el('desfechoExpDetalhe');box.hidden=!expDesfAberto;if(!expDesfAberto)return;
+ box.className='exp-drill';
+ const cab=['Código do objeto','Centro','Destino','Prazo máximo','Chegada evidenciada','Evidência','Baixa final','Recebimento','Entrega'];
+ const recNome={dp:'Dentro do prazo',fp:'Fora do prazo',sem:'Sem evidência',semPrazo:'Sem prazo'};
+ const entNome={dp:'Entregue no prazo',fp:'Entregue fora do prazo',semPrazo:'Entregue sem prazo',outraBaixa:'Outra baixa final',aberto:'Sem baixa final',semRastreio:'Sem rastreio'};
+ const dados=expOutcomes.filter(expGruposPred[expDesfAberto]).sort((a,b)=>String(a.prazo||'9999').localeCompare(b.prazo||'9999')||a.item.localeCompare(b.item)).map(x=>[x.item,x.r.grupoOrigem,x.r.destino.split(' · ')[0],dataBR(x.prazo),expDataHora(x.chegada),x.tipoChegada|| (x.ambiguo?'Destino ambíguo':'—'),expDataHora(x.fimT),recNome[x.recebimento],entNome[x.entrega]]);
+ expDesfPag=expTabelaPaginada(box,cab,dados,expDesfPag,{titulo:expGrupoDefs[expDesfAberto][0],fechar:()=>{expDesfAberto='';box.hidden=true;},pagina:p=>{expDesfPag=p;renderDesfechoExpDetalhe();},exportar:()=>exportarExpCSV(cab,dados,'Resultado_objetos.csv')});
+}
+let vencOrigem=[],vencResultados=[],vencPag=0,vencHoje='',vencBuscaAtiva='';
+function vencOpcoes(id,opcoes,rotulo){
+ const sl=el(id),val=sl.value;sl.replaceChildren(new Option(rotulo,''),...opcoes.map(([v,t])=>new Option(t,v)));sl.value=opcoes.some(x=>x[0]===val)?val:'';
+}
+function atualizarMonitorVenc(visiveis){
+ vencOrigem=visiveis;vencHoje=diaMonitor();renderMonitorVenc();
+}
+function renderMonitorVenc(){
+ const tipo=el('vencTipo'),dest=el('vencDestino'),status=el('vencStatus'),data=el('vencData'),busca=vencBuscaAtiva;
+ const ordena=(a,b)=>a.localeCompare(b,'pt-BR');
+ const tipos=[...new Set(vencOrigem.map(r=>r.tipoUnidade))].filter(Boolean).sort(ordena);
+ vencOpcoes('vencTipo',tipos.map(x=>[x,x]),'Todos');
+ const rt=vencOrigem.filter(r=>!tipo.value||r.tipoUnidade===tipo.value);
+ const destinos=[...new Set(rt.map(r=>r.destino))].sort(ordena);
+ vencOpcoes('vencDestino',destinos.map(x=>[x,x]),'Todas');
+ const porCodigo=new Map();
+ for(const r of rt){if((dest.value&&r.destino!==dest.value)||!correspondeObjeto(r,busca))continue;
+   if(!porCodigo.has(r.item))porCodigo.set(r.item,{item:r.item,destinos:new Set(),tipos:new Set(),origens:new Set(),servicos:new Set()});
+   const o=porCodigo.get(r.item);o.destinos.add(r.destino.split(' · ')[0]);o.tipos.add(r.tipoUnidade);o.origens.add(r.grupoOrigem);o.servicos.add(grupoServico(r));}
+ let semConsulta=0,semPrazo=0,finalizados=0;
+ const todos=[],hoje=diaMonitor();
+ for(const [c,o] of porCodigo){const k=classeRT(c);if(!k||k.sit==='Sem consulta'){semConsulta++;continue;}if(k.fim){finalizados++;continue;}if(!dataPrazoValida(k.max)){semPrazo++;continue;}
+   const dias=diasMonitor(k.max,hoje);todos.push({...o,k,data:k.max,dias,status:statusMonitor(dias)});
+ }
+ const nomes={vencido:['VENCIDO','pend'],hoje:['VENCE HOJE','destaque'],futuro:['A VENCER','ok']};
+ el('vencCards').innerHTML=Object.entries(nomes).map(([v,[tit,cls]])=>cardNovo('venc:'+v,tit,todos.filter(x=>x.status===v).length,cls,'Objetos sem baixa final',status.value===v)).join('');
+ const porStatus=todos.filter(x=>!status.value||x.status===status.value);
+ const datas=new Map();for(const x of porStatus)datas.set(x.data,(datas.get(x.data)||0)+1);
+ const dias=[...datas].sort((a,b)=>a[0].localeCompare(b[0]));
+ const opDatas=dias.map(([d,n])=>[d,dataBR(d)+' · '+formato.format(n)+' objeto(s)']);
+ // Uma pesquisa sem correspondência na data selecionada não elimina o filtro de data.
+ if(busca&&data.value&&dataPrazoValida(data.value)&&!opDatas.some(o=>o[0]===data.value)){opDatas.push([data.value,dataBR(data.value)+' · 0 objeto(s)']);opDatas.sort((a,b)=>a[0].localeCompare(b[0]));}
+ vencOpcoes('vencData',opDatas,'Todas as datas');
+ const graf=el('vencDatas'),scrollAntes=graf.querySelector?.('.venc-chart')?.scrollLeft||0;
+ const maxDia=dias.reduce((m,x)=>Math.max(m,x[1]),1);
+ graf.innerHTML=dias.length?'<div class="venc-legend"><span><i class="vencido"></i>Vencido</span><span><i class="hoje"></i>Vence hoje</span><span><i class="futuro"></i>A vencer</span></div><div class="venc-chart" role="group" aria-label="Distribuição de objetos por data de vencimento">'+dias.map(([d,n])=>{
+   const st=statusMonitor(diasMonitor(d,hoje)),selecionado=data.value===d,quant=formato.format(n),rot=dataBR(d);
+   return '<button type="button" data-venc-dia="'+d+'" class="venc-chart-item '+st+(selecionado?' active':'')+'" aria-pressed="'+selecionado+'" aria-label="'+rot+': '+quant+' objetos. Selecionar data." title="'+rot+': '+quant+' objetos"><span class="venc-chart-col"><b class="venc-chart-count">'+quant+'</b><span class="venc-chart-bar" style="height:'+Math.max(3,Math.round(145*n/maxDia))+'px" aria-hidden="true"></span></span><span class="venc-chart-date">'+rot+'</span></button>';
+ }).join('')+'</div><p class="mini">Clique em uma barra para visualizar os objetos daquela data. Deslize o gráfico para ver todas as datas, se necessário.</p>':'<p class="mini">Nenhuma data conhecida para a seleção.</p>';
+ const faixa=graf.querySelector?.('.venc-chart');if(faixa)faixa.scrollLeft=scrollAntes;
+ vencResultados=porStatus.filter(x=>!data.value||x.data===data.value).sort((a,b)=>a.data.localeCompare(b.data)||a.item.localeCompare(b.item));
+ const cab=['Código do objeto','Tipo de unidade','Destino','Centro de expedição','Serviço','Vencimento','Situação de prazo','Unidade atual'];
+ const linhas=vencResultados.map(x=>[x.item,[...x.tipos].sort().join(' / '),[...x.destinos].sort().join(' / '),[...x.origens].sort().join(' / '),[...x.servicos].sort().join(' / '),dataBR(x.data),prazoTexto(x.dias),x.k.uni||'—']);
+ const box=el('vencBox');vencPag=expTabelaPaginada(box,cab,linhas,vencPag,{pagina:p=>{vencPag=p;renderMonitorVenc();}});
+ el('vencCSV').disabled=!linhas.length;el('vencCSV').onclick=()=>exportarExpCSV(cab,linhas,'Monitor_de_vencimentos.csv');
+ el('vencNota').textContent=(busca?'Pesquisa aplicada: '+busca+' · ':'')+'Base do monitor: '+formato.format(porCodigo.size)+' códigos distintos · '+formato.format(todos.length)+' com prazo em aberto · '+formato.format(semConsulta)+' sem consulta · '+formato.format(semPrazo)+' sem prazo informado · '+formato.format(finalizados)+' com baixa final excluídos.';
+ el('vencTitulo').textContent='referência '+dataBR(hoje);
+}
+for(const id of ['vencTipo','vencDestino','vencStatus','vencData']){
+ el(id).addEventListener('change',()=>{vencPag=0;if(id==='vencTipo')el('vencDestino').value='';if(['vencTipo','vencDestino','vencStatus'].includes(id))el('vencData').value='';renderMonitorVenc();});
+}
+el('vencFormBusca').addEventListener('submit',e=>{e.preventDefault();vencBuscaAtiva=normalizarBuscaObjeto(el('vencBusca').value);el('vencBusca').value=vencBuscaAtiva;vencPag=0;renderMonitorVenc();});
+el('vencLimparBusca').addEventListener('click',()=>{el('vencBusca').value='';vencBuscaAtiva='';vencPag=0;renderMonitorVenc();el('vencBusca').focus();});
+el('vencBusca').addEventListener('input',()=>{if(!el('vencBusca').value&&vencBuscaAtiva){vencBuscaAtiva='';vencPag=0;renderMonitorVenc();}});
+el('vencLimpar').addEventListener('click',()=>{for(const id of ['vencTipo','vencDestino','vencStatus','vencData','vencBusca'])el(id).value='';vencBuscaAtiva='';vencPag=0;renderMonitorVenc();});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-novo-card]');if(b){const [tipo,val]=b.dataset.novoCard.split(':');if(tipo==='hist'){expHistAberto=val;expHistPag=0;renderHistoricoExpDetalhe();el('historicoExpDetalhe').scrollIntoView({behavior:'smooth',block:'start'});}if(tipo==='out'){expDesfAberto=val;expDesfPag=0;renderDesfechoExpDetalhe();el('desfechoExpDetalhe').scrollIntoView({behavior:'smooth',block:'start'});}if(tipo==='venc'){el('vencStatus').value=el('vencStatus').value===val?'':val;el('vencData').value='';vencPag=0;renderMonitorVenc();}return;}
+ const d=e.target.closest('[data-venc-dia]');if(d){el('vencData').value=el('vencData').value===d.dataset.vencDia?'':d.dataset.vencDia;vencPag=0;renderMonitorVenc();}
+});
+window.restaurarMonitorVenc=()=>{const m=compartilhado?.filtros?.monitor;if(!m)return;for(const id of ['vencTipo','vencDestino','vencStatus','vencData']){el(id).value=m[id]||'';renderMonitorVenc();}vencBuscaAtiva=normalizarBuscaObjeto(m.vencBusca||'');el('vencBusca').value=vencBuscaAtiva;vencPag=0;renderMonitorVenc();};
+setInterval(()=>{if(vencHoje!==diaMonitor()){renderDesfecho(vencOrigem);}},60000);
+
 function renderIndicadores(visiveis){
   if(!el('cardsDpFp'))return;
   const g=classificarItens(new Set(visiveis.map(r=>r.item)));
   const clsIepe=g.pct==null?'':iepeClasse(g.pct)==='iepe-verde'?'ok':iepeClasse(g.pct)==='iepe-amarelo'?'destaque':'pend';
   el('cardsDpFp').innerHTML=[
-    '<div class="card clicavel" role="button" tabindex="0" data-drill="total"><span class="lbl">Objetos expedidos</span><strong>'+formato.format(g.total)+'</strong><div class="card-exp">'+(g.sem?formato.format(g.sem)+' sem rastreio':'todos com rastreio')+'</div></div>',
+    '<div class="card clicavel" role="button" tabindex="0" data-drill="total"><span class="lbl">Objetos expedidos</span><strong>'+formato.format(g.total)+'</strong><div class="card-exp">'+(g.sem?formato.format(g.sem)+' sem consulta ou sem prazo':'todos com prazo conhecido')+'</div></div>',
     '<div class="card ok clicavel" role="button" tabindex="0" data-drill="dp"><span class="lbl">Dentro do prazo (DP)</span><strong>'+formato.format(g.dp)+'</strong><div class="card-exp">'+formato.format(g.aberto)+' em aberto no prazo</div></div>',
     '<div class="card pend clicavel" role="button" tabindex="0" data-drill="fp"><span class="lbl">Fora do prazo (FP)</span><strong>'+formato.format(g.fp)+'</strong><div class="card-exp">'+formato.format(g.vencido)+' vencidos sem baixa</div></div>',
     '<div class="card '+clsIepe+' clicavel" role="button" tabindex="0" data-drill="iepe"><span class="lbl">IEPE (prévia)</span><strong class="'+iepeClasse(g.pct)+'">'+iepeTexto(g.pct)+'</strong><div class="card-exp">Meta 98,05%</div></div>'
@@ -2363,7 +2706,7 @@ function renderUnidades(visiveis){
   if(el('tagUnidades'))el('tagUnidades').textContent=formato.format(linhas.length)+' unidades · '+formato.format(totalFP)+' fora do prazo';
   if(el('resumoUnidades'))el('resumoUnidades').textContent=linhas.length?(formato.format(linhas.length)+' unidades de destino · '+formato.format(totalFP)+' fora do prazo · use Expandir tabela'):'Nenhum registro neste recorte.';
   if(!linhas.length){el('porDestino').textContent='Nenhum registro neste recorte.';return;}
-  const cols=['Unidade de destino','Objetos','Leituras','DP','FP','% no prazo','% fora','Vence hoje','Vencidos sem baixa','Sem rastreio','IEPE (prévia)'];
+  const cols=['Unidade de destino','Objetos','Leituras','DP','FP','% no prazo','% fora','Vence hoje','Vencidos sem baixa','Sem consulta/prazo','IEPE (prévia)'];
   const corpo=linhas.map(l=>{
     const base=l.dp+l.fp;
     return '<tr class="linha-clicavel" data-drill-destino="'+esc(l.nome)+'">'
@@ -2394,7 +2737,7 @@ function renderServicosTipo(visiveis){
   const nomes=ordem.filter(k=>grupos.has(k)).concat([...grupos.keys()].filter(k=>!ordem.includes(k)));
   const linhas=nomes.map(k=>{const g=grupos.get(k);return {nome:k,leituras:g.leituras,...classificarItens(g.itens)};});
   if(!linhas.length){el('tabelaServicos').textContent='Nenhum registro neste recorte.';return;}
-  const cols=['Tipo de serviço','Objetos','% do total','Leituras','DP','FP','% no prazo','% fora','Vence hoje','Vencidos sem baixa','Sem rastreio','IEPE (prévia)'];
+  const cols=['Tipo de serviço','Objetos','% do total','Leituras','DP','FP','% no prazo','% fora','Vence hoje','Vencidos sem baixa','Sem consulta/prazo','IEPE (prévia)'];
   const linha=l=>{
     const base=l.dp+l.fp;
     return '<tr class="linha-clicavel" data-drill-servico="'+esc(l.nome)+'">'
@@ -2429,9 +2772,9 @@ document.addEventListener('click',ev=>{
     if(card.dataset.centro){const c=card.dataset.centro;drillRT('Centro '+c,itensOnde(visiveis,r=>r.grupoOrigem===c));return;}
     const tipo=card.dataset.drill;
     if(tipo==='total')drillRT('Todos os objetos do recorte',itensOnde(visiveis,()=>true));
-    else if(tipo==='dp')drillRT('Dentro do prazo (DP)',itensOnde(visiveis,r=>{const k=classeRT(r.item);return k&&!k.late;}));
+    else if(tipo==='dp')drillRT('Dentro do prazo (DP)',itensOnde(visiveis,r=>{const k=classeRT(r.item);return k&&k.sit!=='Sem consulta'&&!!k.max&&!k.late;}));
     else if(tipo==='fp')drillRT('Fora do prazo (FP)',itensOnde(visiveis,r=>{const k=classeRT(r.item);return k&&k.late;}));
-    else if(tipo==='iepe')drillRT('Objetos com rastreio (IEPE)',itensOnde(visiveis,r=>!!classeRT(r.item)));
+    else if(tipo==='iepe')drillRT('Objetos com prazo conhecido (IEPE)',itensOnde(visiveis,r=>{const k=classeRT(r.item);return !!(k&&k.sit!=='Sem consulta'&&k.max);}));
     return;
   }
   const trDest=ev.target.closest('tr[data-drill-destino]');
@@ -2863,7 +3206,7 @@ const COLS_EV=['Data e hora','Objeto','Código','Descrição do evento','Unidade
 const linha=(o,k=calc(o))=>[o.c,o.s,(Array.isArray(o.destinos)&&o.destinos.length?o.destinos.join(' / '):o.d),br(o.x),br(k.post),br(k.max),k.et,k.unp,k.sit,k.uni,k.dias,k.atr,{P:'Pendente',F:'Finalizado',S:'Sem conclusão'}[o.st]];
 const tab=(h,l)=>`<div class="rt-rol"><table><thead><tr>${h.map(x=>'<th>'+H(x)).join('')}</tr></thead><tbody>${l.length?l.map(r=>'<tr>'+r.map(c=>'<td>'+H(c)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+h.length+'">Sem registros.</td></tr>'}</tbody></table></div>`;
 function escopo(){
- const rec=window.RECORTE_ITENS&&window.RECORTE_ITENS.size?window.RECORTE_ITENS:null;
+ const rec=window.RECORTE_ITENS instanceof Set?window.RECORTE_ITENS:null;
  const itens=rec?[...rec]:[...M.keys()];
  return {rec,itens};
 }
@@ -2879,11 +3222,11 @@ function itensCartao(f){
   case 'fim':return tracked.filter(c=>M.get(c).st==='F');
   case 'sem':return tracked.filter(c=>M.get(c).st==='S');
   case 'entregues':return tracked.filter(c=>calc(M.get(c)).fim);
-  case 'dp':return tracked.filter(c=>{const k=calc(M.get(c));return k.sit!=='Sem consulta'&&!k.late});
+  case 'dp':return tracked.filter(c=>{const k=calc(M.get(c));return k.sit!=='Sem consulta'&&!!k.max&&!k.late});
   case 'fp':return tracked.filter(c=>calc(M.get(c)).late);
-  case 'aberto':return tracked.filter(c=>{const k=calc(M.get(c));return k.sit!=='Sem consulta'&&!k.late&&!k.fim});
+  case 'aberto':return tracked.filter(c=>{const k=calc(M.get(c));return k.sit!=='Sem consulta'&&!!k.max&&!k.late&&!k.fim});
   case 'vencido':return tracked.filter(c=>{const k=calc(M.get(c));return k.late&&!k.fim});
-  case 'hoje':return tracked.filter(c=>{const k=calc(M.get(c));return M.get(c).st==='P'&&!k.fim&&k.max===hoje()});
+  case 'hoje':return tracked.filter(c=>{const k=calc(M.get(c));return !k.fim&&k.max===hoje()});
   case 'iepe':return tracked.filter(c=>calc(M.get(c)).sit!=='Sem consulta');
  }
  return [];
@@ -2892,12 +3235,12 @@ function render(){
  const {rec,itens}=escopo();
  const t=itens.filter(c=>M.has(c)).map(c=>[M.get(c),calc(M.get(c))]);
  const conta=f=>t.filter(f).length;
- const cons=k=>k.sit!=='Sem consulta';
+ const cons=k=>k.sit!=='Sem consulta'&&!!k.max;
  const dp=conta(([,k])=>cons(k)&&!k.late),fp=conta(([,k])=>k.late);
  const pct=(dp+fp)>0?dp/(dp+fp)*100:null;
  const naoRastreados=itens.filter(c=>!M.has(c)).length;
  const entDp=conta(([,k])=>!!k.fim&&!k.late),entFp=conta(([,k])=>!!k.fim&&k.late);
- const cards=[['Objetos','',itens.length,'todos'],['Na fila','',conta(([o])=>o.st==='P'),'fila'],['Finalizados','',conta(([o])=>o.st==='F'),'fim'],['Dentro do prazo','ok',dp,'dp'],['Fora do prazo','pend',fp,'fp'],['Ainda sem baixa (no prazo)','ok',conta(([,k])=>cons(k)&&!k.late&&!k.fim),'aberto'],['Vencidos sem baixa','pend',conta(([,k])=>k.late&&!k.fim),'vencido'],['Vence hoje','laranja',conta(([o,k])=>o.st==='P'&&!k.fim&&k.max===hoje()),'hoje'],['Entregues (com baixa)','ok',entDp,'entregues'],['Sem rastreio','',naoRastreados,'sem_rastreio'],['Sem conclusão','',conta(([o])=>o.st==='S'),'sem']];
+ const cards=[['Objetos','',itens.length,'todos'],['Na fila','',conta(([o])=>o.st==='P'),'fila'],['Finalizados','',conta(([o])=>o.st==='F'),'fim'],['Dentro do prazo','ok',dp,'dp'],['Fora do prazo','pend',fp,'fp'],['Ainda sem baixa (no prazo)','ok',conta(([,k])=>cons(k)&&!k.late&&!k.fim),'aberto'],['Vencidos sem baixa','pend',conta(([,k])=>k.late&&!k.fim),'vencido'],['Vence hoje','laranja',conta(([o,k])=>!k.fim&&k.max===hoje()),'hoje'],['Entregues (com baixa)','ok',entDp,'entregues'],['Sem rastreio','',naoRastreados,'sem_rastreio'],['Sem conclusão','',conta(([o])=>o.st==='S'),'sem']];
  $('rtCards').innerHTML=cards.map(([a,c,v,f])=>f==='entregues'
   ? `<div class="card ok clicavel" role="button" tabindex="0" data-rt="entregues"><span class="lbl">${H(a)}</span><strong>${nf(entDp)}</strong><div class="card-exp"><b class="dp">No prazo ${nf(entDp)}</b> · <b class="fp">Fora do prazo ${nf(entFp)}</b></div></div>`
   : `<div class="card ${c} clicavel" role="button" tabindex="0" data-rt="${f}"><span class="lbl">${H(a)}</span><strong>${nf(v)}</strong></div>`).join('')
@@ -2958,7 +3301,7 @@ Fora do prazo (FP): ${nf(fp)}${pctFp!=null?' ('+pctFp.toFixed(1).replace('.',','
   - Entregues fora do prazo (com baixa): ${nf(conta(([,k])=>k.late&&!!k.fim))}
   - Vencidos sem baixa: ${nf(vencSem)}
 Ainda sem baixa no prazo: ${nf(conta(([,k])=>cons(k)&&!k.late&&!k.fim))}
-Vence hoje: ${nf(conta(([o,k])=>o.st==='P'&&!k.fim&&k.max===hoje()))}
+Vence hoje: ${nf(conta(([o,k])=>!k.fim&&k.max===hoje()))}
 IEPE (prévia): ${iepeTexto(pct)} | Meta 98,05%
 ------------------------------------------------
 2. POR UNIDADE DE EXPEDIÇÃO (ORIGEM)
@@ -3155,6 +3498,7 @@ async function abrirCopia(){ // painel salvo: usa só o que veio dentro do arqui
  msg('Cópia para consulta: histórico de '+nf(M.size)+' objetos, salvo em '+new Date(compartilhado.data).toLocaleString('pt-BR')+'.'+aviso);
  $('rtQ').oninput=()=>{pag=0;render()};$('rtF').onchange=e=>{filtro=e.target.value;pag=0;render()};
  render();if(window.atualizarPainelExpedicao)window.atualizarPainelExpedicao();
+ if(window.restaurarMonitorVenc)window.restaurarMonitorVenc();
 }
 (async()=>{
  if(typeof compartilhado!=='undefined'&&compartilhado){await abrirCopia();return}
@@ -3279,6 +3623,7 @@ agenda();
 </script><style>.rt-curta tbody tr:nth-child(n+4){display:none!important}#rtDet td{white-space:nowrap;padding-top:6px!important;padding-bottom:6px!important}.rt-curta{max-height:none!important;height:auto!important;min-height:0!important}.rt-mais{border:1px solid #cddcec;background:#eef5fc;color:#0a3d6b;border-radius:9px;padding:6px 14px;margin:6px 0;font-weight:700;cursor:pointer}.rt-img .rt-curta tbody tr{display:table-row!important}.rt-img .rt-mais{display:none}</style>
 <script>(()=>{let t;
 function ajustar(){document.querySelectorAll('main .panel table').forEach(tb=>{
+ if(tb.closest('#monitorVencimento,#historicoExpDetalhe,#desfechoExpDetalhe'))return;
  const c=tb.parentElement.matches('.panel')?tb:tb.parentElement,n=tb.tBodies[0]?tb.tBodies[0].rows.length:0;
  let b=c.previousElementSibling&&c.previousElementSibling.classList.contains('rt-mais')?c.previousElementSibling:null;
  if(n<=3){if(b)b.remove();c.classList.remove('rt-curta');return}
