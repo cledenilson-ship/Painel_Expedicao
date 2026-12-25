@@ -275,6 +275,11 @@ tr.total td{background:#eef5fa;border-top:2px solid #c9dcec}
 #calculoIepe .calc-iepe-formula{display:grid;grid-template-columns:minmax(150px,260px) minmax(0,1fr);gap:6px 12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
 #calculoIepe .calc-iepe-formula span{color:var(--mut);font-weight:700}
 #calculoIepe .calc-iepe-formula b{color:var(--navy);overflow-wrap:anywhere}
+#calculoIepe .calc-iepe-cards-head{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:14px 0 12px}
+#calculoIepe .calc-iepe-cards-head h3{margin:0}
+#calculoIepe .calc-iepe-cards-head button{padding:7px 12px;font-size:12px;white-space:normal}
+#calculoIepe .calc-iepe-cards-head button::before{content:"▾";font-size:14px;line-height:1}
+#calculoIepe .calc-iepe-cards-head button[aria-expanded="true"]::before{content:"▴"}
 #calculoIepe .calc-iepe-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 #calculoIepe .calc-iepe-grid .card{min-width:0}
 #calculoIepe .calc-iepe-grid .calc-iepe-id{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--navy)}
@@ -460,8 +465,11 @@ tr.total td{background:#eef5fa;border-top:2px solid #c9dcec}
 <div class="calc-iepe-formula"><span>Peso coberto no recorte</span><b id="calcIepePesoFormula">—</b></div>
 <p class="mini">DP = dentro do prazo; FP = fora do prazo. O peso coberto é a soma dos pesos dos serviços com pelo menos um objeto elegível. As contribuições são expressas em pontos percentuais (p.p.).</p>
 </div>
+<div class="calc-iepe-cards-head">
 <h3>Cálculos por serviço <span class="mini" id="calcIepeQtd"></span></h3>
-<div id="calcIepeCards" class="cards calc-iepe-grid"></div>
+<button type="button" id="calcIepeExpandir" aria-controls="calcIepeCards" aria-expanded="false">Expandir cálculos (13)</button>
+</div>
+<div id="calcIepeCards" class="cards calc-iepe-grid" hidden></div>
 <div class="calc-iepe-final" id="calcIepeTotal"></div>
 <p class="mini" id="calcIepeExclusoes"></p>
 <p class="mini">Serviços sem objetos elegíveis não entram no peso coberto. Os serviços agrupados visualmente como OUTROS são analisados pelos seus componentes reais quando enquadrados na cesta. A prévia considera objetos ainda no prazo como DP, condicionada às entregas bem-sucedidas dentro do prazo; não é a apuração oficial do DEPLA. Os cálculos utilizam toda a precisão disponível; números exibidos são arredondados.</p>
@@ -2790,6 +2798,16 @@ setInterval(()=>{if(vencHoje!==diaMonitor()){renderDesfecho(vencOrigem);}},60000
 // Memória de cálculo: mesma apuração e mesma base do card IEPE (prévia).
 // O seletor local apenas muda os componentes mostrados; não renormaliza o recorte.
 var estadoCalculoIepe=null;
+// Apenas controla a exibição dos cards. Não interfere no cálculo ou no PNG.
+let calcIepeExpandido=false;
+function atualizarExpansaoCalculoIepe(){
+ const servico=el('calcIepeServico').value,btn=el('calcIepeExpandir'),cards=el('calcIepeCards');
+ const aberto=!!servico||calcIepeExpandido;
+ cards.hidden=!aberto;
+ btn.hidden=!!servico;
+ btn.setAttribute('aria-expanded',String(aberto));
+ btn.textContent=aberto?'Recolher cálculos':'Expandir cálculos (13)';
+}
 const ORDEM_CALC_IEPE=['SDX','PAC','PKT-S','OPEL','COLIS','EMSE','EMSI','PPR','PPS','PRIME','PKT-E','CME','PRE'];
 function calcIepeNum(v,casas=2){return v==null?'—':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:casas,maximumFractionDigits:casas});}
 function modeloCalculoIepe(g,servico=''){
@@ -2844,6 +2862,7 @@ function exibirCalculoIepe(){
  el('calcIepeExclusoes').textContent='Objetos únicos no recorte: '+formato.format(g.total)+' · Excluídos do IEPE: '+formato.format(g.semConsulta)+' sem consulta; '+formato.format(g.semPrazo)+' sem prazo válido; '+formato.format(g.foraCesta)+' com prazo válido e sem enquadramento na cesta.';
  el('calcIepePng').disabled=!g.total;
  el('calcIepeStatus').textContent='';
+ atualizarExpansaoCalculoIepe();
 }
 // Exportação da memória de cálculo: modelo PNG independente das imagens existentes.
 function desenharMemoriaIepe(estado,servico='',criarCanvas=()=>document.createElement('canvas')){
@@ -2925,7 +2944,8 @@ async function baixarMemoriaIepe(){
  }catch(err){console.error(err);status.textContent='Não foi possível gerar a imagem. Tente novamente.';}
  finally{b.disabled=!estadoCalculoIepe?.g.total;}
 }
-el('calcIepeServico')?.addEventListener('change',exibirCalculoIepe);
+el('calcIepeServico')?.addEventListener('change',()=>{calcIepeExpandido=false;exibirCalculoIepe();});
+el('calcIepeExpandir')?.addEventListener('click',()=>{calcIepeExpandido=!calcIepeExpandido;atualizarExpansaoCalculoIepe();});
 el('calcIepePng')?.addEventListener('click',baixarMemoriaIepe);
 
 function renderIndicadores(visiveis){
