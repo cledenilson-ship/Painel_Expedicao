@@ -847,17 +847,21 @@ function registrosVisiveis(situacao=el('situacao').value) {
 }
 function totaisBaseRecorte(){if(_recorteBase.n!==base.length)_recorteBase={n:base.length,uniq:new Set(base.map(r=>r.item)).size};return _recorteBase;}
 let _recorteBase={n:-1,uniq:0};
+// A data carregada automaticamente não abre a faixa de recorte.
+let diaRecorteManual=false;
 function rotuloRecorteCampo(id){const c=el(id),l=c&&c.closest('label');return l?String((l.childNodes[0]&&l.childNodes[0].textContent)||'').trim():'';}
 function valorRecorteCampo(id){const c=el(id);if(!c)return '';if(id==='buscaObjeto')return buscaObjetoAtiva||'';if(c.type==='date')return c.value?c.value.split('-').reverse().join('/'):'';if(c.tagName==='SELECT'){const o=c.selectedOptions&&c.selectedOptions[0];return o&&c.value?String(o.textContent||c.value).trim():'';}return String(c.value||'').trim();}
 function limparCampoRecorte(id){const c=el(id);if(!c)return;if(id==='buscaObjeto'){c.value='';buscaObjetoAtiva='';render();return;}c.value='';if(id==='dataInicio'||id==='dataFim'){const av=el('avisoDatas');if(av)av.textContent='';}c.dispatchEvent(new Event('change',{bubbles:true}));}
 function atualizarBarraRecorte(visiveis){
   const barra=el('recorteBarra');if(!barra)return;
+  const periodoSelecionado=!!(el('dataInicio').value||el('dataFim').value||(diaRecorteManual&&el('dia').value));
+  barra.hidden=!periodoSelecionado;
+  if(!periodoSelecionado)return;
   const itens=[];
   const empilha=(id,rot)=>{const val=valorRecorteCampo(id);if(val)itens.push({id,rot:rot||rotuloRecorteCampo(id)||id,val});};
   for(const id of ['dataInicio','dataFim',...campos]) empilha(id);
   empilha('buscaObjeto','Busca pelo objeto');
-  barra.hidden=!itens.length;
-  if(!itens.length)return;
+  if(!itens.length){barra.hidden=true;return;}
   const t=totaisBaseRecorte();
   const lista=visiveis||[];
   const unicos=new Set(lista.map(r=>r.item)).size;
@@ -875,6 +879,7 @@ function atualizarResumoFiltros() {
   el('resumoFiltros').textContent=ativos?ativos+' filtro(s) ativo(s)':'Nenhum filtro ativo';
 }
 function limparFiltros() {
+  diaRecorteManual=false;
   for (const c of campos) el(c).value='';
   for (const c of ['dataInicio','dataFim','situacaoOperacao']) el(c).value='';
   el('buscaObjeto').value=''; buscaObjetoAtiva='';
@@ -1926,6 +1931,7 @@ for (const id of ['dataInicio','dataFim']) el(id).addEventListener('change',()=>
   const inicio=el('dataInicio').value, fim=el('dataFim').value;
   el('avisoDatas').textContent=inicio && fim && inicio>fim?'A data inicial deve ser anterior ou igual à final.':'';
   el('dia').value='';
+  diaRecorteManual=false;
   if (compartilhado) { opcoesDestino(); render(); }
   else consultarHistorico();
 });
@@ -1942,6 +1948,7 @@ el('limparBuscaObjeto').addEventListener('click',()=>{
 });
 for (const campo of campos) el(campo).addEventListener('change',()=>{
   if (campo==='dia') {
+    diaRecorteManual=!!el('dia').value;
     if (el('dia').value) { el('dataInicio').value=''; el('dataFim').value=''; el('avisoDatas').textContent=''; }
     if (!compartilhado) { consultarHistorico(); return; }
   }
@@ -2032,6 +2039,7 @@ async function consultarHistorico(diaInicial) {
   const status=el('statusHistorico');
   const dia=diaInicial ?? el('dia').value;
   if (diaInicial!==undefined) {
+    diaRecorteManual=false;
     el('dia').value=dia;
     el('dataInicio').value='';
     el('dataFim').value='';
@@ -2301,6 +2309,7 @@ async function salvarPainel() {
   const copia=modelo.cloneNode(true);
   const filtros=Object.fromEntries([...campos,'dataInicio','dataFim','situacaoOperacao','dimensao'].map(c=>[c,el(c).value]));
   filtros.buscaObjeto=buscaObjetoAtiva;
+  filtros.diaRecorteManual=diaRecorteManual;
   filtros.monitor=Object.fromEntries(['vencTipo','vencDestino','vencStatus','vencData'].map(c=>[c,el(c).value]));
   filtros.monitor.vencBusca=vencBuscaAtiva;
   const dados={data:new Date().toISOString(),lotes:[...lotes],filtros};
@@ -2828,6 +2837,7 @@ if (compartilhado) {
   for (const c of ['dataInicio','dataFim','situacaoOperacao','dimensao']) {
     if (c in compartilhado.filtros) el(c).value=compartilhado.filtros[c];
   }
+  diaRecorteManual=compartilhado.filtros.diaRecorteManual===true;
   opcoesDestino();
   el('destino').value=compartilhado.filtros.destino;
   buscaObjetoAtiva=normalizarBuscaObjeto(compartilhado.filtros.buscaObjeto || '');
