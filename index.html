@@ -255,7 +255,34 @@ tr.total td{background:#eef5fa;border-top:2px solid #c9dcec}
 .exp-drill{margin-top:14px;padding:12px;border:1px solid #d7e2ed;border-radius:12px;background:#f8fbfe}
 .exp-code{font-weight:700;color:#0b5595;text-decoration:underline;background:none!important;border:0!important;padding:2px!important;cursor:pointer}
 @media(max-width:620px){#monitorVencimento .cards-3,#cardsHistorico{grid-template-columns:repeat(1,minmax(0,1fr))}#vencDatas .venc-chart-item{flex-basis:82px;min-width:82px;height:218px}#monitorVencimento .filters{grid-template-columns:repeat(2,minmax(0,1fr))}#monitorVencimento .filters label{min-width:0}#monitorVencimento .filters select,#monitorVencimento .filters input{max-width:100%;width:100%;min-width:0}}
-</style></head>
+</style><style>
+#calculoIepe .calc-iepe-tools label{flex-wrap:wrap;min-width:0}
+#calculoIepe .calc-iepe-tools select{max-width:100%;min-width:0}
+#calculoIepe .calc-iepe-formulas{background:#f4f8fc;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0 18px}
+#calculoIepe .calc-iepe-formulas h3{margin:0 0 10px}
+#calculoIepe .calc-iepe-formula{display:grid;grid-template-columns:minmax(150px,260px) minmax(0,1fr);gap:6px 12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+#calculoIepe .calc-iepe-formula span{color:var(--mut);font-weight:700}
+#calculoIepe .calc-iepe-formula b{color:var(--navy);overflow-wrap:anywhere}
+#calculoIepe .calc-iepe-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+#calculoIepe .calc-iepe-grid .card{min-width:0}
+#calculoIepe .calc-iepe-grid .calc-iepe-id{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--navy)}
+#calculoIepe .calc-iepe-id b{font-size:17px}
+#calculoIepe .calc-iepe-id span{font-size:11.5px;color:var(--mut);font-weight:700}
+#calculoIepe .calc-iepe-nome{font-size:12px;min-height:18px;color:var(--mut);margin:3px 0 6px}
+#calculoIepe .calc-iepe-grid .card-mini{margin:7px 0 10px;justify-content:space-between;font-variant-numeric:tabular-nums}
+#calculoIepe .calc-iepe-grid .calc-iepe-equacao{font-size:12px;line-height:1.55;overflow-wrap:anywhere;background:#f4f8fc;border-radius:8px;padding:7px 9px;margin:7px 0;color:var(--navy)}
+#calculoIepe .calc-iepe-grid .calc-iepe-equacao b{display:block;font-size:13px}
+#calculoIepe .calc-iepe-contrib{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px dashed var(--line);padding-top:8px;font-weight:700;color:var(--mut)}
+#calculoIepe .calc-iepe-contrib b{font-size:19px;color:var(--navy);font-variant-numeric:tabular-nums}
+#calculoIepe .calc-iepe-vazio{border-top-color:#bbc9d7}
+#calculoIepe .calc-iepe-final{background:var(--navy);color:#fff;border-radius:14px;padding:15px 17px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:center;border-left:6px solid var(--amarelo)}
+#calculoIepe .calc-iepe-final p{color:#e3eff8;margin:5px 0;font-size:13px;overflow-wrap:anywhere}
+#calculoIepe .calc-iepe-final strong{color:var(--amarelo);font-size:30px;white-space:nowrap}
+#calculoIepe .calc-iepe-final b{color:#fff}
+#calculoIepe #calcIepeStatus:empty{display:none}
+@media(max-width:620px){#calculoIepe .calc-iepe-formula{grid-template-columns:1fr;gap:3px}#calculoIepe #calcIepeResumo{grid-template-columns:repeat(1,minmax(0,1fr))}#calculoIepe .calc-iepe-tools select{width:100%}#calculoIepe .calc-iepe-tools label{width:100%;display:grid}#calculoIepe #calcIepePng{width:100%}}
+</style>
+</head>
 <body><div id="rtSemJs" style="margin:0;padding:18px 20px;background:#fff3c4;color:#5a3b00;border-bottom:4px solid #d5a700;font:15px/1.5 Arial,Helvetica,sans-serif"><b style="display:block;font-size:18px;margin-bottom:6px">&#9888;&#65039; O painel n&atilde;o est&aacute; executando neste visualizador</b>Este visualizador (OneDrive, WhatsApp ou o app de Arquivos) n&atilde;o executa o painel. Por isso o <b>hist&oacute;rico de rastreio</b> e os <b>bot&otilde;es de imagem</b> n&atilde;o aparecem.<br><b>NO ANDROID:</b> toque em &#8942; (ou segure o arquivo) &rarr; <b>Abrir com</b> &rarr; <b>Chrome</b>.<br><b>NO IPHONE:</b> toque em Compartilhar &rarr; <b>Abrir no Safari</b> (ou salve em Arquivos e abra pelo Safari).<br>Se baixou do OneDrive, primeiro toque em <b>Baixar</b> e depois abra pelo navegador (Chrome / Safari).</div><script>document.getElementById("rtSemJs")?.remove()</script>
 <header class="topbar">
 <button type="button" id="menu" class="menu" aria-label="Abrir menu" aria-controls="barra" aria-expanded="false">☰</button>
@@ -271,6 +298,7 @@ tr.total td{background:#eef5fa;border-top:2px solid #c9dcec}
 <a href="#atualizar">Atualizar dados</a>
 <a href="#rastreio">Rastreamento e prazo</a>
 <a href="#indicadores">Indicadores e IEPE</a>
+<a href="#calculoIepe">Memória de cálculo do IEPE</a>
 <a href="#desfecho">Resultado dos objetos</a>
 <a href="#monitorVencimento">Monitor de vencimentos</a>
 <a href="#colaboradores">Produtividade dos colaboradores</a>
@@ -402,6 +430,29 @@ tr.total td{background:#eef5fa;border-top:2px solid #c9dcec}
 <div class="card"><span class="lbl">Objetos com mais de um destino</span><strong id="conflitos">0</strong></div>
 <div class="card"><span class="lbl">Destinos identificados</span><strong id="destinosIdentificados">0</strong></div>
 </div>
+</section>
+<section class="panel" id="calculoIepe">
+<h2>Memória de cálculo do IEPE <span class="tag">Cesta 2026 · prévia</span></h2>
+<p class="mini">Acompanhe a composição do IEPE (prévia) do recorte atual, serviço por serviço, com os pesos da cesta de encomendas de 2026.</p>
+<div class="sec-tools calc-iepe-tools">
+<label>Tipo de serviço <select id="calcIepeServico"><option value="">Todos os serviços</option><option value="SDX">SDX — Sedex</option><option value="PAC">PAC</option><option value="PKT-S">PKT-S — Packet Standard</option><option value="OPEL">OPEL — Operações Especiais de Logística</option><option value="COLIS">COLIS — Colis Postaux</option><option value="EMSE">EMSE — EMS Exportação</option><option value="EMSI">EMSI — EMS Importação</option><option value="PPR">PPR — Petit Paquet Registrado</option><option value="PPS">PPS — Petit Paquet Simples</option><option value="PRIME">PRIME — Prime Express</option><option value="PKT-E">PKT-E — Packet Express</option><option value="CME">CME — Correios Mini Envios</option><option value="PRE">PRE — Premium</option></select></label>
+<button type="button" class="primary" id="calcIepePng" disabled>Baixar imagem dos cálculos (PNG)</button>
+</div>
+<p class="mini" id="calcIepeStatus" role="status"></p>
+<div class="cards cards-3" id="calcIepeResumo"></div>
+<div class="calc-iepe-formulas">
+<h3>Como o IEPE é calculado</h3>
+<div class="calc-iepe-formula"><span>1. Resultado do serviço (R)</span><b>R = DP ÷ (DP + FP) × 100</b></div>
+<div class="calc-iepe-formula"><span>2. Contribuição do serviço (C)</span><b>C = R × peso na cesta ÷ peso coberto</b></div>
+<div class="calc-iepe-formula"><span>3. IEPE ponderado do recorte</span><b>IEPE = Σ(R × peso) ÷ Σ(pesos com base válida) = Σ(C)</b></div>
+<div class="calc-iepe-formula"><span>Peso coberto no recorte</span><b id="calcIepePesoFormula">—</b></div>
+<p class="mini">DP = dentro do prazo; FP = fora do prazo. O peso coberto é a soma dos pesos dos serviços com pelo menos um objeto elegível. As contribuições são expressas em pontos percentuais (p.p.).</p>
+</div>
+<h3>Cálculos por serviço <span class="mini" id="calcIepeQtd"></span></h3>
+<div id="calcIepeCards" class="cards calc-iepe-grid"></div>
+<div class="calc-iepe-final" id="calcIepeTotal"></div>
+<p class="mini" id="calcIepeExclusoes"></p>
+<p class="mini">Serviços sem objetos elegíveis não entram no peso coberto. Os serviços agrupados visualmente como OUTROS são analisados pelos seus componentes reais quando enquadrados na cesta. A prévia considera objetos ainda no prazo como DP, condicionada às entregas bem-sucedidas dentro do prazo; não é a apuração oficial do DEPLA. Os cálculos utilizam toda a precisão disponível; números exibidos são arredondados.</p>
 </section>
 <section class="panel" id="desfecho">
 <h2>Resultado dos objetos <span class="tag" id="tagDesfecho">expedidos · tratados · prazos</span><button type="button" class="share-btn rt-img-bt" title="Gerar imagem desta se&ccedil;&atilde;o para WhatsApp" aria-label="Gerar imagem desta se&ccedil;&atilde;o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></button></h2>
@@ -2708,6 +2759,147 @@ document.addEventListener('click',e=>{
 window.restaurarMonitorVenc=()=>{const m=compartilhado?.filtros?.monitor;if(!m)return;for(const id of ['vencTipo','vencDestino','vencStatus','vencBusca','vencData']){el(id).value=m[id]||'';renderMonitorVenc();}};
 setInterval(()=>{if(vencHoje!==diaMonitor()){renderDesfecho(vencOrigem);}},60000);
 
+// Memória de cálculo: mesma apuração e mesma base do card IEPE (prévia).
+// O seletor local apenas muda os componentes mostrados; não renormaliza o recorte.
+var estadoCalculoIepe=null;
+const ORDEM_CALC_IEPE=['SDX','PAC','PKT-S','OPEL','COLIS','EMSE','EMSI','PPR','PPS','PRIME','PKT-E','CME','PRE'];
+function calcIepeNum(v,casas=2){return v==null?'—':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:casas,maximumFractionDigits:casas});}
+function modeloCalculoIepe(g,servico=''){
+ const itens=ORDEM_CALC_IEPE.filter(id=>!servico||id===servico).map(id=>{
+  const s=g.grupos[id],base=s.dp+s.fp,valid=s.pct!==null;
+  return {id,...s,base,valid,resultado:iepeTexto(s.pct),
+   equacaoR:valid?'R = '+formato.format(s.dp)+' ÷ ('+formato.format(s.dp)+' + '+formato.format(s.fp)+') × 100 = '+iepeTexto(s.pct):'R = — (DP + FP = 0)',
+   equacaoC:valid?'C = '+calcIepeNum(s.pct,5)+' × '+calcIepeNum(s.peso)+' ÷ '+calcIepeNum(g.peso)+' = '+calcIepeNum(s.contrib,5)+' p.p.':'C = — (peso excluído do cálculo)',
+   resultadoC:valid?calcIepeNum(s.contrib,s.contrib>0&&s.contrib<0.01?5:2)+' p.p.':'—'};
+ });
+ const ponderado=Object.values(g.grupos).reduce((n,s)=>n+(s.pct===null?0:s.pct*s.peso),0);
+ const componentes=ORDEM_CALC_IEPE.map(id=>g.grupos[id]).filter(s=>s.pct!==null);
+ const validos=componentes.length;
+ const equacaoPeso=validos?'Peso coberto = '+componentes.map(s=>calcIepeNum(s.peso)).join(' + ')+' = '+pesoTexto(g.peso):'Peso coberto = 0,00% (sem base válida)';
+ const equacaoSoma=validos?'Σ(C) = '+componentes.map(s=>calcIepeNum(s.contrib,5)).join(' + ')+' = '+calcIepeNum(g.pct)+' p.p.':'Σ(C) = —';
+ const mostrado=itens.filter(s=>s.valid).length;
+ const contribuicao=mostrado?itens.reduce((n,s)=>n+(s.contrib||0),0):null;
+ return {itens,servico,validos,mostrado,contribuicao,ponderado,equacaoPeso,equacaoSoma,
+  equacaoFinal:g.pct===null?'IEPE = — (nenhum serviço com base válida)':'IEPE = '+calcIepeNum(ponderado,5)+' ÷ '+calcIepeNum(g.peso)+' = '+iepeTexto(g.pct),
+  selecao:servico?'Serviço exibido: '+servico+' · IEPE geral mantido no recorte':'Todos os 13 componentes da cesta IEPE 2026'};
+}
+function renderCalculoIepe(g,registros){
+ if(!el('calcIepeServico'))return;
+ const dias=[...new Set(registros.map(r=>r.dia))].filter(Boolean).sort();
+ const periodo=dias.length?dataBR(dias[0])+(dias.length>1?' a '+dataBR(dias[dias.length-1]):'')+' · '+dias.length+' dia(s) com objetos':'Sem objetos no recorte';
+ const filtros=[...campos,'dataInicio','dataFim','buscaObjeto'].map(id=>{
+  const v=valorRecorteCampo(id);return v?(id==='buscaObjeto'?'Busca pelo objeto':rotuloRecorteCampo(id)||id)+': '+v:'';
+ }).filter(Boolean).join(' · ');
+ estadoCalculoIepe={g,periodo,filtros,ref:dataBR(dataReferenciaPrazo())};
+ exibirCalculoIepe();
+}
+function exibirCalculoIepe(){
+ const e=estadoCalculoIepe;if(!e)return;
+ const g=e.g,servico=el('calcIepeServico').value,m=modeloCalculoIepe(g,servico);
+ const cor=g.pct===null?'':iepeClasse(g.pct)==='iepe-verde'?'ok':iepeClasse(g.pct)==='iepe-amarelo'?'destaque':'pend';
+ el('calcIepeResumo').innerHTML=
+ '<div class="card '+cor+'"><span class="lbl">IEPE (prévia) do recorte</span><strong class="'+iepeClasse(g.pct)+'">'+iepeTexto(g.pct)+'</strong><div class="card-exp">Meta 98,05% · Resultado geral</div></div>'+
+ '<div class="card"><span class="lbl">Base elegível (DP + FP)</span><strong>'+formato.format(g.baseIepe)+'</strong><div class="card-mini"><span class="dp">DP '+formato.format(g.dpIepe)+'</span><span class="fp">FP '+formato.format(g.fpIepe)+'</span></div></div>'+
+ '<div class="card"><span class="lbl">Peso coberto da cesta</span><strong>'+pesoTexto(g.peso)+'</strong><div class="card-exp">'+m.validos+' de 13 serviços com base válida</div></div>';
+ el('calcIepePesoFormula').textContent=m.equacaoPeso;
+ el('calcIepeQtd').textContent=servico?'· filtro apenas desta seção':'· '+m.validos+' de 13 com base válida';
+ el('calcIepeCards').innerHTML=m.itens.map(s=>{
+  return '<div class="card '+(s.valid?'':'calc-iepe-vazio')+'"><div class="calc-iepe-id"><b>'+esc(s.id)+'</b><span>Peso '+pesoTexto(s.peso)+'</span></div><div class="calc-iepe-nome">'+esc(s.nome)+' · Meta '+pesoTexto(s.meta)+'</div>'+
+  '<div class="card-mini"><span class="dp">DP '+formato.format(s.dp)+'</span><span class="fp">FP '+formato.format(s.fp)+'</span><span>Base '+formato.format(s.base)+'</span></div>'+
+  '<div class="calc-iepe-equacao"><span>Resultado do serviço</span><b>'+esc(s.equacaoR)+'</b></div>'+
+  '<div class="calc-iepe-equacao"><span>Contribuição para o IEPE geral</span><b>'+esc(s.equacaoC)+'</b></div>'+
+  '<div class="calc-iepe-contrib"><span>Contribuição ponderada</span><b>'+esc(s.resultadoC)+'</b></div>'+
+  '<div class="card-exp">Sem consulta: '+formato.format(s.semConsulta)+' · Sem prazo válido: '+formato.format(s.semPrazo)+(s.valid?'':' · Sem base elegível')+'</div></div>';
+ }).join('');
+ const subtotal=servico?'Contribuição exibida: '+(m.contribuicao===null?'—':calcIepeNum(m.contribuicao,m.contribuicao>0&&m.contribuicao<0.01?5:2)+' p.p.')+' · As demais contribuições continuam no IEPE geral.':m.equacaoSoma;
+ el('calcIepeTotal').innerHTML='<div><b>Resultado ponderado geral</b><p>'+esc(m.equacaoFinal)+'</p><p>'+esc(subtotal)+'</p></div><strong>'+iepeTexto(g.pct)+'</strong>';
+ el('calcIepeExclusoes').textContent='Objetos únicos no recorte: '+formato.format(g.total)+' · Excluídos do IEPE: '+formato.format(g.semConsulta)+' sem consulta; '+formato.format(g.semPrazo)+' sem prazo válido; '+formato.format(g.foraCesta)+' com prazo válido e sem enquadramento na cesta.';
+ el('calcIepePng').disabled=!g.total;
+ el('calcIepeStatus').textContent='';
+}
+// Exportação da memória de cálculo: modelo PNG independente das imagens existentes.
+function desenharMemoriaIepe(estado,servico='',criarCanvas=()=>document.createElement('canvas')){
+ const {g,periodo,filtros,ref}=estado,m=modeloCalculoIepe(g,servico);
+ const c=criarCanvas(),W=1080,P=34,inner=W-2*P;
+ c.width=W;c.height=100;const cx=c.getContext('2d');
+ const azul='#083a67',amarelo='#ffc700',cinza='#53677b',fundo='#f0f4f8',linha='#d7e2ed';
+ const font=(size,bold=false)=>{cx.font=(bold?'700 ':'400 ')+size+'px Arial, Helvetica, sans-serif';};
+ function linhas(txt,size,largura=inner,bold=false){
+  font(size,bold);const out=[];let atual='';
+  for(const palavra of String(txt||'').split(/\s+/).filter(Boolean)){
+   if(atual&&cx.measureText(atual+' '+palavra).width>largura){out.push(atual);atual=palavra;}else atual+=(atual?' ':'')+palavra;
+   while(cx.measureText(atual).width>largura&&atual.length>1){let i=atual.length-1;while(i>1&&cx.measureText(atual.slice(0,i)).width>largura)i--;out.push(atual.slice(0,i));atual=atual.slice(i);}
+  }if(atual)out.push(atual);return out;
+ }
+ function texto(t,x,y,size,cor=azul,bold=false){font(size,bold);cx.fillStyle=cor;cx.textBaseline='top';cx.textAlign='left';cx.fillText(t,x,y);}
+ function textos(arr,x,y,size,cor,passo,bold=false){arr.forEach((t,i)=>texto(t,x,y+i*passo,size,cor,bold));return y+arr.length*passo;}
+ function quadro(x,y,w,h,cor,borda){cx.fillStyle=cor;cx.fillRect(x,y,w,h);if(borda){cx.strokeStyle=borda;cx.lineWidth=1;cx.strokeRect(x+.5,y+.5,w-1,h-1);}}
+ const recLines=linhas(periodo+' · Referência do prazo: '+ref,24),filtroLines=linhas(filtros||'Todos os filtros principais',22);
+ const seloLines=linhas(m.selecao,22);
+ const formulas=[
+  '1. R = DP ÷ (DP + FP) × 100  |  Resultado do serviço (%)',
+  '2. C = R × peso na cesta ÷ peso coberto  |  Contribuição (p.p.)',
+  '3. IEPE = Σ(R × peso) ÷ Σ(pesos com base válida) = Σ(C)',
+  m.equacaoPeso
+ ];
+ const formLines=formulas.flatMap(t=>linhas(t,23,inner-42,true));
+ const cardW=servico?inner:(inner-16)/2,cardPad=16,cardInner=cardW-2*cardPad;
+ const cards=m.itens.map(s=>({s,nome:linhas(s.nome+' · Meta '+pesoTexto(s.meta),20,cardInner),r:linhas(s.equacaoR,21,cardInner,true),cc:linhas(s.equacaoC,21,cardInner,true),ex:linhas('Sem consulta: '+formato.format(s.semConsulta)+' · Sem prazo: '+formato.format(s.semPrazo),18,cardInner)}));
+ const rows=[];for(let i=0;i<cards.length;i+=2){const par=cards.slice(i,i+2);rows.push({par,h:Math.max(...par.map(q=>170+q.nome.length*25+q.r.length*26+q.cc.length*26+q.ex.length*23))});}
+ const finalLines=linhas(m.equacaoFinal,27,inner-44,true);
+ const subt=servico?'Contribuição exibida: '+(m.contribuicao===null?'—':calcIepeNum(m.contribuicao,m.contribuicao>0&&m.contribuicao<0.01?5:2)+' p.p.')+' · IEPE geral mantido.':m.equacaoSoma;
+ const subLines=linhas(subt,22,inner-44);
+ const notas=linhas('Objetos únicos: '+formato.format(g.total)+' · Excluídos: '+formato.format(g.semConsulta)+' sem consulta; '+formato.format(g.semPrazo)+' sem prazo válido; '+formato.format(g.foraCesta)+' com prazo válido e sem enquadramento na cesta.',22);
+ const rodape=linhas('DP = dentro do prazo; FP = fora do prazo; p.p. = pontos percentuais. Serviço sem base válida não entra no peso coberto. Prévia condicionada à entrega no prazo dos objetos ainda em aberto; não é a apuração oficial do DEPLA. Valores exibidos arredondados; cálculo com precisão integral.',22);
+ const cabH=118+recLines.length*30+filtroLines.length*28+seloLines.length*28+20;
+ const fH=64+formLines.length*32;
+ const totalH=85+finalLines.length*34+subLines.length*29;
+ c.height=cabH+188+fH+58+rows.reduce((n,r)=>n+r.h+14,0)+totalH+20+notas.length*29+rodape.length*29+56;
+ quadro(0,0,W,c.height,fundo);quadro(0,0,W,cabH,azul);quadro(0,0,W,8,amarelo);
+ texto('CORREIOS  ·  SE/PARÁ',P,20,25,'#fff',true);
+ texto('MEMÓRIA DE CÁLCULO DO IEPE (PRÉVIA)',P,55,37,'#fff',true);
+ let y=109;y=textos(recLines,P,y,24,'#fff',30);y=textos(filtroLines,P,y,22,'#e3eff8',28);textos(seloLines,P,y,22,amarelo,28,true);
+ y=cabH+20;
+ const sw=(inner-24)/3;
+ const sum=[['IEPE DO RECORTE',iepeTexto(g.pct),'Meta 98,05%'],['BASE ELEGÍVEL',formato.format(g.baseIepe),'DP '+formato.format(g.dpIepe)+' · FP '+formato.format(g.fpIepe)],['PESO COBERTO',pesoTexto(g.peso),m.validos+' de 13 serviços']];
+ sum.forEach(([a,b,d],i)=>{const x=P+i*(sw+12);quadro(x,y,sw,150,'#fff',linha);quadro(x,y,sw,5,i===0?amarelo:azul);texto(a,x+13,y+16,20,cinza,true);texto(b,x+13,y+46,40,i===0&&g.pct!==null?(g.pct>=98.05?'#167447':g.pct>=91?'#9c7400':'#b42318'):azul,true);textos(linhas(d,19,sw-26),x+13,y+98,19,cinza,22);});
+ y+=168;
+ quadro(P,y,inner,fH,'#e7f0f8',linha);texto('FÓRMULAS DA PONDERAÇÃO',P+20,y+15,25,azul,true);textos(formLines,P+20,y+52,23,azul,32,true);y+=fH+20;
+ texto('CÁLCULOS POR SERVIÇO',P,y,27,azul,true);y+=38;
+ for(const row of rows){
+  for(let i=0;i<row.par.length;i++){
+   const q=row.par[i],s=q.s,x=P+i*(cardW+16),tx=x+cardPad,ty=y+14;
+   quadro(x,y,cardW,row.h,'#fff',linha);quadro(x,y,cardW,5,s.valid?azul:'#bbc9d7');
+   texto(s.id,tx,ty,27,azul,true);const peso='Peso '+pesoTexto(s.peso);font(21,true);texto(peso,x+cardW-cardPad-cx.measureText(peso).width,ty+3,21,cinza,true);
+   let cy=textos(q.nome,tx,ty+36,20,cinza,25);
+   cy+=5;const dp='DP '+formato.format(s.dp),fp='FP '+formato.format(s.fp),b='Base '+formato.format(s.base);
+   texto(dp,tx,cy,20,'#167447',true);font(20,true);const dx=cx.measureText(dp+'    ').width;texto(fp,tx+dx,cy,20,'#b42318',true);font(20,true);const fx=cx.measureText(fp+'    ').width;texto(b,tx+dx+fx,cy,20,azul,true);cy+=34;
+   texto('RESULTADO DO SERVIÇO',tx,cy,17,cinza,true);cy+=22;cy=textos(q.r,tx,cy,21,azul,26,true);cy+=7;
+   texto('CONTRIBUIÇÃO AO IEPE GERAL',tx,cy,17,cinza,true);cy+=22;cy=textos(q.cc,tx,cy,21,azul,26,true);cy+=8;
+   textos(q.ex,tx,cy,18,cinza,23);
+  }
+  y+=row.h+14;
+ }
+ quadro(P,y,inner,totalH,azul);quadro(P,y,6,totalH,amarelo);texto('RESULTADO PONDERADO GERAL',P+22,y+16,26,amarelo,true);
+ let ty=textos(finalLines,P+22,y+54,27,'#fff',34,true);textos(subLines,P+22,ty+5,22,'#e3eff8',29);y+=totalH+20;
+ y=textos(notas,P,y,22,azul,29);y+=12;textos(rodape,P,y,22,cinza,29);quadro(0,c.height-8,W,8,amarelo);
+ return c;
+}
+async function baixarMemoriaIepe(){
+ const e=estadoCalculoIepe,b=el('calcIepePng'),status=el('calcIepeStatus');if(!e||!e.g.total)return;
+ if(consultaPendente){status.textContent='Aguarde o carregamento dos filtros principais.';return;}
+ const servico=el('calcIepeServico').value;b.disabled=true;status.textContent='Gerando imagem com as fórmulas…';
+ try{
+  const c=desenharMemoriaIepe(e,servico);
+  const blob=await new Promise((resolve,reject)=>c.toBlob(x=>x?resolve(x):reject(Error('Imagem indisponível')),'image/png'));
+  baixarArquivo(blob,'Memoria_Calculo_IEPE_'+(servico||'Todos')+'_'+e.ref.replaceAll('/','-')+'.png','image/png');
+  status.textContent='Imagem dos cálculos pronta para compartilhar.';
+ }catch(err){console.error(err);status.textContent='Não foi possível gerar a imagem. Tente novamente.';}
+ finally{b.disabled=!estadoCalculoIepe?.g.total;}
+}
+el('calcIepeServico')?.addEventListener('change',exibirCalculoIepe);
+el('calcIepePng')?.addEventListener('click',baixarMemoriaIepe);
+
 function renderIndicadores(visiveis){
   if(!el('cardsDpFp'))return;
   const g=classificarItens(new Set(visiveis.map(r=>r.item)));
@@ -2728,6 +2920,7 @@ function renderIndicadores(visiveis){
   }).join('');
   const chip=el('chipIepe');if(chip)chip.innerHTML='IEPE: <b class="'+iepeClasse(g.pct)+'">'+iepeTexto(g.pct)+'</b>';
   if(el('tagIndicadores'))el('tagIndicadores').textContent=formato.format(g.total)+' objetos · '+formato.format(g.fp)+' fora do prazo';
+  renderCalculoIepe(g,visiveis);
 }
 function pctNum(v){return (v==null||isNaN(v))?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';}
 function renderUnidades(visiveis){
@@ -3466,7 +3659,7 @@ function botoes(){
  document.querySelectorAll('main section.panel, main details.panel').forEach(sec=>{
   const titulo=sec.querySelector(':scope > h2, :scope > summary');
   if(!titulo)return;
-  if(!titulo.querySelector('.share-btn')&&!['objetos','servicos','operacao','atualizar','filtros','perdas','rtHist4'].includes(sec.id)){
+  if(!titulo.querySelector('.share-btn')&&!['objetos','servicos','operacao','atualizar','filtros','perdas','rtHist4','calculoIepe'].includes(sec.id)){
    titulo.insertAdjacentHTML('beforeend','<button type="button" class="share-btn rt-img-bt" title="Gerar imagem desta seção para WhatsApp" aria-label="Gerar imagem desta seção">'+ICONE+'</button>');
   }
   if(sec.querySelector('table')&&!sec.querySelector(':scope > .sec-tools .rt-tab-bt')){
