@@ -226,6 +226,18 @@ tr.total td{background:#eef5fa;border-top:2px solid #c9dcec}
 <style>.colab-perfil{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:8px 0 4px}.colab-perfil>div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#f8fbfd}.colab-perfil span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.3px;color:var(--mut);font-weight:800}.colab-perfil b{display:block;font-size:12.5px;color:var(--navy);margin-top:3px;word-break:break-word}</style>
 <style>
 #monitorVencimento .filters{margin:10px 0 14px}
+#monitorVencimento .venc-busca-campo{display:grid;gap:5px;min-width:0;margin:0}
+#monitorVencimento .venc-busca-controles{display:flex;align-items:center;min-width:0;gap:0;padding:0 3px 0 0;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:36px}
+#monitorVencimento .venc-busca-controles:focus-within{border-color:var(--azul);box-shadow:0 0 0 2px #b9d4f2}
+#monitorVencimento .venc-busca-controles input{min-width:0;flex:1;width:0;border:0;outline:0;background:transparent;padding:9px 4px 9px 10px}
+#monitorVencimento .venc-busca-controles input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+#monitorVencimento .venc-busca-controles button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--azul);padding:0}
+#monitorVencimento .venc-busca-controles button:hover{background:#e9f1f7}
+#monitorVencimento .venc-busca-controles button:focus-visible{outline:2px solid var(--azul);outline-offset:-2px}
+#monitorVencimento .venc-busca-controles button svg{width:17px;height:17px;display:block}
+.rt-img #monitorVencimento .venc-busca-campo{display:none}
+@media(max-width:620px){#monitorVencimento .venc-busca-campo{grid-column:1/-1}#monitorVencimento .venc-busca-controles input{width:0;max-width:none}#monitorVencimento .venc-busca-controles button{height:32px;flex-basis:34px;width:34px}}
+
 #cardsDesfecho,#cardsRecebimento,#cardsEntrega{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1240px){#cardsDesfecho,#cardsRecebimento,#cardsEntrega{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #monitorVencimento .card,#cardsHistorico .card,#cardsDesfecho .card,#cardsRecebimento .card,#cardsEntrega .card,#cardsCruzamento .card{min-height:94px}
@@ -476,7 +488,14 @@ tr.total td{background:#eef5fa;border-top:2px solid #c9dcec}
 <label>Unidade de destino<select id="vencDestino"><option value="">Todas</option></select></label>
 <label>Situação de prazo<select id="vencStatus"><option value="">Todos</option><option value="vencido">VENCIDO</option><option value="hoje">VENCE HOJE</option><option value="futuro">A VENCER</option></select></label>
 <label>Data de vencimento<select id="vencData"><option value="">Todas as datas</option></select></label>
-<label>Código do objeto<input type="search" id="vencBusca" placeholder="Pesquisar código" autocomplete="off"></label>
+<form id="vencBuscaForm" class="venc-busca-campo" role="search" aria-label="Pesquisar no monitor de vencimentos">
+<label for="vencBusca">Código do objeto</label>
+<div class="venc-busca-controles">
+<input type="search" id="vencBusca" placeholder="Pesquisar código" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<button type="submit" id="vencPesquisar" title="Pesquisar objeto" aria-label="Pesquisar objeto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg></button>
+<button type="button" id="vencLimparBusca" title="Limpar pesquisa" aria-label="Limpar pesquisa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg></button>
+</div>
+</form>
 </div>
 <div class="cards cards-3" id="vencCards"></div>
 <h3>Vencimentos por data — quantidade de objetos</h3>
@@ -2732,7 +2751,9 @@ function renderMonitorVenc(){
  const porStatus=todos.filter(x=>!status.value||x.status===status.value);
  const datas=new Map();for(const x of porStatus)datas.set(x.data,(datas.get(x.data)||0)+1);
  const dias=[...datas].sort((a,b)=>a[0].localeCompare(b[0]));
- vencOpcoes('vencData',dias.map(([d,n])=>[d,dataBR(d)+' · '+formato.format(n)+' objeto(s)']),'Todas as datas');
+ // Uma pesquisa por código não deve apagar a data selecionada quando não houver correspondência.
+ const diasOpcoes=data.value&&!datas.has(data.value)?[...dias,[data.value,0]].sort((a,b)=>a[0].localeCompare(b[0])):dias;
+ vencOpcoes('vencData',diasOpcoes.map(([d,n])=>[d,dataBR(d)+' · '+formato.format(n)+' objeto(s)']),'Todas as datas');
  const graf=el('vencDatas'),scrollAntes=graf.querySelector?.('.venc-chart')?.scrollLeft||0;
  const maxDia=dias.reduce((m,x)=>Math.max(m,x[1]),1);
  graf.innerHTML=dias.length?'<div class="venc-legend"><span><i class="vencido"></i>Vencido</span><span><i class="hoje"></i>Vence hoje</span><span><i class="futuro"></i>A vencer</span></div><div class="venc-chart" role="group" aria-label="Distribuição de objetos por data de vencimento">'+dias.map(([d,n])=>{
@@ -2751,12 +2772,19 @@ function renderMonitorVenc(){
 for(const id of ['vencTipo','vencDestino','vencStatus','vencData','vencBusca']){
  el(id).addEventListener(id==='vencBusca'?'input':'change',()=>{vencPag=0;if(id==='vencTipo')el('vencDestino').value='';if(['vencTipo','vencDestino','vencStatus'].includes(id))el('vencData').value='';renderMonitorVenc();});
 }
+// A lupa mantém a pesquisa instantânea existente; Enter envia a mesma pesquisa.
+el('vencBuscaForm').addEventListener('submit',e=>{e.preventDefault();vencPag=0;renderMonitorVenc();});
+function limparBuscaMonitorVenc(){
+ const campo=el('vencBusca');campo.value='';vencPag=0;renderMonitorVenc();campo.focus();
+}
+el('vencLimparBusca').addEventListener('click',limparBuscaMonitorVenc);
+el('vencBusca').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();limparBuscaMonitorVenc();}});
 el('vencLimpar').addEventListener('click',()=>{for(const id of ['vencTipo','vencDestino','vencStatus','vencData','vencBusca'])el(id).value='';vencPag=0;renderMonitorVenc();});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-novo-card]');if(b){const [tipo,val]=b.dataset.novoCard.split(':');if(tipo==='hist'){expHistAberto=val;expHistPag=0;renderHistoricoExpDetalhe();el('historicoExpDetalhe').scrollIntoView({behavior:'smooth',block:'start'});}if(tipo==='out'){expDesfAberto=val;expDesfPag=0;renderDesfechoExpDetalhe();el('desfechoExpDetalhe').scrollIntoView({behavior:'smooth',block:'start'});}if(tipo==='venc'){el('vencStatus').value=el('vencStatus').value===val?'':val;el('vencData').value='';vencPag=0;renderMonitorVenc();}return;}
  const d=e.target.closest('[data-venc-dia]');if(d){el('vencData').value=el('vencData').value===d.dataset.vencDia?'':d.dataset.vencDia;vencPag=0;renderMonitorVenc();}
 });
-window.restaurarMonitorVenc=()=>{const m=compartilhado?.filtros?.monitor;if(!m)return;for(const id of ['vencTipo','vencDestino','vencStatus','vencBusca','vencData']){el(id).value=m[id]||'';renderMonitorVenc();}};
+window.restaurarMonitorVenc=()=>{const m=compartilhado?.filtros?.monitor;if(!m)return;for(const id of ['vencTipo','vencDestino','vencStatus','vencBusca','vencData']){const campo=el(id),val=m[id]||'';if(id==='vencData'&&dataPrazoValida(val)&&![...campo.options].some(o=>o.value===val))campo.add(new Option(dataBR(val)+' · 0 objeto(s)',val));campo.value=val;renderMonitorVenc();}};
 setInterval(()=>{if(vencHoje!==diaMonitor()){renderDesfecho(vencOrigem);}},60000);
 
 // Memória de cálculo: mesma apuração e mesma base do card IEPE (prévia).
