@@ -1355,10 +1355,33 @@ el('expBaixarTXT')?.addEventListener('click',()=>{if(!el('expRelatorio').value)g
 
 window.atualizarPainelExpedicao=()=>{try{const v=registrosVisiveis();renderInteligenciaExpedicao(v);renderDesfecho(v);}catch(e){console.error('Inteligência da expedição',e);}};
 // Mesmo critério do total das imagens por serviço: código do objeto + dia da leitura.
-function contarObjetosSomaDiaria(registros){
-  const chaves=new Set();
-  for(const r of registros)chaves.add(r.dia+'|'+r.item);
-  return chaves.size;
+function agruparObjetosSomaDiaria(registros){
+  const chaves=new Set(),porCodigo=new Map();
+  for(const r of registros){
+    const chave=r.dia+'|'+r.item;
+    if(chaves.has(chave))continue;
+    chaves.add(chave);
+    porCodigo.set(r.item,(porCodigo.get(r.item)||0)+1);
+  }
+  return {total:chaves.size,porCodigo};
+}
+function contarObjetosSomaDiaria(registros){return agruparObjetosSomaDiaria(registros).total;}
+// Aproveita a classificação já realizada pelo IEPE geral, sem consultar novamente
+// cada objeto. No card diário, cada classificação vale uma vez por dia de leitura.
+function classificarRecorteSomaDiaria(registros,obter=classeRT){
+  const {total,porCodigo}=agruparObjetosSomaDiaria(registros);
+  const diario={total,dp:0,fp:0,sem:0,semConsulta:0,semPrazo:0};
+  const g=classificarItens(new Set(porCodigo.keys()),c=>{
+    const k=obter(c),n=porCodigo.get(c);
+    if(!prazoConhecido(k)){
+      diario.sem+=n;
+      if(!k||k.sit==='Sem consulta')diario.semConsulta+=n;
+      else diario.semPrazo+=n;
+    }else if(k.late)diario.fp+=n;
+    else diario.dp+=n;
+    return k;
+  });
+  return {g,diario};
 }
 function render() {
   limparImagens();
@@ -2960,7 +2983,7 @@ el('calcIepePng')?.addEventListener('click',baixarMemoriaIepe);
 
 function renderIndicadores(visiveis){
   if(!el('cardsDpFp'))return;
-  const g=classificarItens(new Set(visiveis.map(r=>r.item)));
+  const {g,diario}=classificarRecorteSomaDiaria(visiveis);
   const clsIepe=g.pct==null?'':iepeClasse(g.pct)==='iepe-verde'?'ok':iepeClasse(g.pct)==='iepe-amarelo'?'destaque':'pend';
   el('cardsDpFp').innerHTML=[
     '<div class="card clicavel" role="button" tabindex="0" data-drill="total"><span class="lbl">Objetos expedidos</span><strong>'+formato.format(g.total)+'</strong><div class="card-exp">'+(g.sem?formato.format(g.sem)+' sem consulta ou sem prazo':'todos com prazo conhecido')+'</div></div>',
@@ -2969,7 +2992,9 @@ function renderIndicadores(visiveis){
     '<div class="card '+clsIepe+' clicavel" role="button" tabindex="0" data-drill="iepe" title="'+esc(notaPonderacao(g)+' · DP IEPE: '+formato.format(g.dpIepe)+' · FP IEPE: '+formato.format(g.fpIepe))+'"><span class="lbl">IEPE (prévia)</span><strong class="'+iepeClasse(g.pct)+'">'+iepeTexto(g.pct)+'</strong><div class="card-exp">Meta 98,05%</div></div>'
   ].join('');
   const centros=['CTCE BELÉM','CTCE MARABÁ','CLI BELÉM'];
-  el('cardsCentros').innerHTML='<div class="card destaque"><span class="lbl">Total do recorte (soma diária)</span><strong id="somaDiaria">'+formato.format(contarObjetosSomaDiaria(visiveis))+'</strong><div class="card-exp">Mesmo total da imagem por serviço com FP</div></div>'+centros.map(nome=>{
+  el('cardsCentros').innerHTML='<div class="card destaque" title="Soma diária: um código por dia; DP e FP usam a classificação atual do rastreamento. Sem consulta/prazo não entram em DP ou FP."><span class="lbl">Total do recorte (soma diária)</span><strong id="somaDiaria">'+formato.format(diario.total)+'</strong>'
+    +'<div class="card-mini"><span class="dp" id="somaDiariaDP">DP '+formato.format(diario.dp)+'</span><span class="fp" id="somaDiariaFP">FP '+formato.format(diario.fp)+'</span></div>'
+    +'<div class="card-exp"><span id="somaDiariaSem" title="Sem consulta: '+formato.format(diario.semConsulta)+' · Sem prazo válido: '+formato.format(diario.semPrazo)+'">Sem consulta/prazo: '+formato.format(diario.sem)+'</span><br>Mesmo total da imagem por serviço com FP</div></div>'+centros.map(nome=>{
     const s=classificarItens(new Set(visiveis.filter(r=>r.grupoOrigem===nome).map(r=>r.item)));
     const cls=iepeClasse(s.pct);
     return '<div class="card clicavel" role="button" tabindex="0" data-centro="'+esc(nome)+'"><span class="lbl">'+esc(nome)+'</span><strong>'+formato.format(s.total)+'</strong>'
