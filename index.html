@@ -78,6 +78,10 @@ select:focus,input:focus{outline:2px solid #b9d4f2;border-color:var(--azul)}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 16px}
 .cards.cards-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .cards.cards-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+#cardsCentros{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1120px){#cardsCentros{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#cardsCentros .card{min-width:0}
+#cardsCentros .card strong{overflow-wrap:anywhere}
 #vencBox table{margin-top:4px}
 #vencBox tr.venc-hoje td{background:#eef7ff;font-weight:700}
 #vencBox tr.venc-passado td{color:#b3261e}
@@ -438,11 +442,10 @@ tr.total td{background:#eef5fa;border-top:2px solid #c9dcec}
 <p id="historicoExpNota" class="mini" role="status"></p>
 <div id="historicoExpDetalhe" hidden></div>
 <h3>Indicadores do recorte operacional</h3>
-<div class="cards cards-3" id="cardsCentros"></div>
+<div class="cards" id="cardsCentros"></div>
 <div class="cards" id="cardsDpFp"></div>
 <div class="cards" aria-label="Totais do recorte">
 <div class="card"><span class="lbl">Leituras no recorte</span><strong id="lido">0</strong></div>
-<div class="card destaque"><span class="lbl">Objetos expedidos (soma diária)</span><strong id="somaDiaria">0</strong><div class="card-exp">Um código por dia · total da imagem por serviço com FP</div></div>
 <div class="card"><span class="lbl">Objetos sem duplicação</span><strong id="unicos">0</strong></div>
 <div class="card"><span class="lbl">Leituras excedentes</span><strong id="repetidas">0</strong></div>
 <div class="card"><span class="lbl">Objetos com mais de um destino</span><strong id="conflitos">0</strong></div>
@@ -1373,7 +1376,7 @@ function render() {
     : '';
   const conflitos=destinosConflitantes(visiveis);
   const destinosIdentificados=new Set(visiveis.map(r=>String(r.destino||'').trim()).filter(Boolean)).size;
-  for (const [id,valor] of Object.entries({lido:visiveis.length,somaDiaria:contarObjetosSomaDiaria(visiveis),unicos,repetidas:visiveis.length-unicos,conflitos:conflitos.length,destinosIdentificados})) {
+  for (const [id,valor] of Object.entries({lido:visiveis.length,unicos,repetidas:visiveis.length-unicos,conflitos:conflitos.length,destinosIdentificados})) {
     el(id).textContent=formato.format(valor);
   }
   const metricas=['Leituras','Objetos distintos','Excedentes'];
@@ -2966,7 +2969,7 @@ function renderIndicadores(visiveis){
     '<div class="card '+clsIepe+' clicavel" role="button" tabindex="0" data-drill="iepe" title="'+esc(notaPonderacao(g)+' · DP IEPE: '+formato.format(g.dpIepe)+' · FP IEPE: '+formato.format(g.fpIepe))+'"><span class="lbl">IEPE (prévia)</span><strong class="'+iepeClasse(g.pct)+'">'+iepeTexto(g.pct)+'</strong><div class="card-exp">Meta 98,05%</div></div>'
   ].join('');
   const centros=['CTCE BELÉM','CTCE MARABÁ','CLI BELÉM'];
-  el('cardsCentros').innerHTML=centros.map(nome=>{
+  el('cardsCentros').innerHTML='<div class="card destaque"><span class="lbl">Total do recorte (soma diária)</span><strong id="somaDiaria">'+formato.format(contarObjetosSomaDiaria(visiveis))+'</strong><div class="card-exp">Mesmo total da imagem por serviço com FP</div></div>'+centros.map(nome=>{
     const s=classificarItens(new Set(visiveis.filter(r=>r.grupoOrigem===nome).map(r=>r.item)));
     const cls=iepeClasse(s.pct);
     return '<div class="card clicavel" role="button" tabindex="0" data-centro="'+esc(nome)+'"><span class="lbl">'+esc(nome)+'</span><strong>'+formato.format(s.total)+'</strong>'
