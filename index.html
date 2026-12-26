@@ -2994,7 +2994,7 @@ function renderIndicadores(visiveis){
   const centros=['CTCE BELÉM','CTCE MARABÁ','CLI BELÉM'];
   el('cardsCentros').innerHTML='<div class="card destaque" title="Soma diária: um código por dia; DP e FP usam a classificação atual do rastreamento. Sem consulta/prazo não entram em DP ou FP."><span class="lbl">Total do recorte (soma diária)</span><strong id="somaDiaria">'+formato.format(diario.total)+'</strong>'
     +'<div class="card-mini"><span class="dp" id="somaDiariaDP">DP '+formato.format(diario.dp)+'</span><span class="fp" id="somaDiariaFP">FP '+formato.format(diario.fp)+'</span></div>'
-    +'<div class="card-exp"><span id="somaDiariaSem" title="Sem consulta: '+formato.format(diario.semConsulta)+' · Sem prazo válido: '+formato.format(diario.semPrazo)+'">Sem consulta/prazo: '+formato.format(diario.sem)+'</span><br>Mesmo total da imagem por serviço com FP</div></div>'+centros.map(nome=>{
+    +'<div class="card-exp"><span id="somaDiariaSem" title="Sem consulta: '+formato.format(diario.semConsulta)+' · Sem prazo válido: '+formato.format(diario.semPrazo)+'">Sem consulta/prazo: '+formato.format(diario.sem)+'</span></div></div>'+centros.map(nome=>{
     const s=classificarItens(new Set(visiveis.filter(r=>r.grupoOrigem===nome).map(r=>r.item)));
     const cls=iepeClasse(s.pct);
     return '<div class="card clicavel" role="button" tabindex="0" data-centro="'+esc(nome)+'"><span class="lbl">'+esc(nome)+'</span><strong>'+formato.format(s.total)+'</strong>'
