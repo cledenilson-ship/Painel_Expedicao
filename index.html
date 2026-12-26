@@ -151,6 +151,11 @@ details.panel[open] summary::before{content:"▾"}
 .graf-evolucao h3{margin:10px 0;color:var(--navy);font-size:1rem}
 .graf-periodo{max-height:310px;overflow:auto}
 #btnLimparDados{color:#8b1d17;background:#fff6f4;border-color:#efb8b1}
+/* Realce discreto, exclusivo dos botoes da lateral escura. */
+#barra .ferramentas button:hover,#barra .ferramentas .button:hover{background:#373e44;color:#eef4f7;border-color:#59636a}
+#barra .ferramentas .primary:hover{background:#ffd02b;color:#123c5c;border-color:#ffd02b;filter:none}
+#barra .ferramentas #btnLimparDados:hover{background:#ffede9;color:#8b1d17;border-color:#efb8b1}
+
 #menuSombra{display:none}
 [hidden]{display:none!important}
 @media(max-width:900px){
@@ -427,7 +432,16 @@ tr.total td{background:#eef5fa;border-top:2px solid #c9dcec}
 .recorte-chip b{color:#17324a}
 .recorte-chip button{width:18px;height:18px;border:0;border-radius:50%;background:#f6e7b3;color:#6a5200;font:700 12px/1 Arial,Helvetica,sans-serif;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .recorte-chip button:hover{background:#e9c951;color:#3a2b00}
-@media(max-width:700px){.recorte-barra{padding:8px 10px;border-radius:12px}.recorte-cab>b{font-size:11px}.recorte-contas{margin-left:0;font-size:11.5px}.recorte-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}.recorte-chip{white-space:nowrap}}
+/* Mobile: cabeçalho fixo, recorte resumido apenas no computador.
+   A altura real é sincronizada com o cabeçalho; os filtros permanecem ativos. */
+@media screen and (max-width:900px){
+  header.topbar{position:fixed;top:0;left:0;right:0;width:100%;z-index:40}
+  body{padding-top:var(--tb-h,58px)}
+  #barra{top:var(--tb-h,58px)}
+  #menuSombra.aberto{inset:var(--tb-h,58px) 0 0}
+  main [id]{scroll-margin-top:calc(var(--tb-h,58px) + 12px)}
+  #recorteBarra{display:none!important}
+}
 </style>
 <div id="recorteBarra" class="recorte-barra" hidden role="region" aria-label="Recorte aplicado ao painel inteiro">
 <div class="recorte-cab"><b>RECORTE APLICADO AO PAINEL INTEIRO</b><span id="recorteContas" class="recorte-contas"></span><button type="button" id="recorteLimpar">Limpar filtros</button></div>
@@ -959,6 +973,10 @@ function limparFiltros() {
 el('limparFiltros').addEventListener('click',limparFiltros);
 el('btnLimparFiltrosLateral')?.addEventListener('click',()=>{menu(false);limparFiltros();});
 ajustarAlturaTopbar();window.addEventListener('load',ajustarAlturaTopbar);
+if(typeof ResizeObserver!=='undefined'){
+  const topoParaMedir=document.querySelector('header.topbar');
+  if(topoParaMedir)new ResizeObserver(ajustarAlturaTopbar).observe(topoParaMedir);
+}
 /* ===== Produtividade na expedição (colaboradores) ===== */
 let COLAB_FILTRO='';
 function _colDhms(s){const m=/(\d{2})\/(\d{2})\/(\d{4})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(s||''));return m?Date.UTC(+m[3],+m[2]-1,+m[1],+m[4],+m[5],+(m[6]||0)):NaN;}
