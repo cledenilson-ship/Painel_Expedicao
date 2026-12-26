@@ -442,6 +442,7 @@ tr.total td{background:#eef5fa;border-top:2px solid #c9dcec}
 <div class="cards" id="cardsDpFp"></div>
 <div class="cards" aria-label="Totais do recorte">
 <div class="card"><span class="lbl">Leituras no recorte</span><strong id="lido">0</strong></div>
+<div class="card destaque"><span class="lbl">Objetos expedidos (soma diária)</span><strong id="somaDiaria">0</strong><div class="card-exp">Um código por dia · total da imagem por serviço com FP</div></div>
 <div class="card"><span class="lbl">Objetos sem duplicação</span><strong id="unicos">0</strong></div>
 <div class="card"><span class="lbl">Leituras excedentes</span><strong id="repetidas">0</strong></div>
 <div class="card"><span class="lbl">Objetos com mais de um destino</span><strong id="conflitos">0</strong></div>
@@ -1350,6 +1351,12 @@ el('expCopiarRelatorio')?.addEventListener('click',async()=>{const t=el('expRela
 el('expBaixarTXT')?.addEventListener('click',()=>{if(!el('expRelatorio').value)gerarRelatorioExpedicaoUnidade();const blob=new Blob([el('expRelatorio').value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Relatorio_Expedicao_Unidade_'+new Date().toISOString().slice(0,10)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),4000);});
 
 window.atualizarPainelExpedicao=()=>{try{const v=registrosVisiveis();renderInteligenciaExpedicao(v);renderDesfecho(v);}catch(e){console.error('Inteligência da expedição',e);}};
+// Mesmo critério do total das imagens por serviço: código do objeto + dia da leitura.
+function contarObjetosSomaDiaria(registros){
+  const chaves=new Set();
+  for(const r of registros)chaves.add(r.dia+'|'+r.item);
+  return chaves.size;
+}
 function render() {
   limparImagens();
   atualizarResumoFiltros();
@@ -1366,7 +1373,7 @@ function render() {
     : '';
   const conflitos=destinosConflitantes(visiveis);
   const destinosIdentificados=new Set(visiveis.map(r=>String(r.destino||'').trim()).filter(Boolean)).size;
-  for (const [id,valor] of Object.entries({lido:visiveis.length,unicos,repetidas:visiveis.length-unicos,conflitos:conflitos.length,destinosIdentificados})) {
+  for (const [id,valor] of Object.entries({lido:visiveis.length,somaDiaria:contarObjetosSomaDiaria(visiveis),unicos,repetidas:visiveis.length-unicos,conflitos:conflitos.length,destinosIdentificados})) {
     el(id).textContent=formato.format(valor);
   }
   const metricas=['Leituras','Objetos distintos','Excedentes'];
