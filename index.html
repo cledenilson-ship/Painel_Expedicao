@@ -1699,7 +1699,25 @@ async function desenharImagem(resumo,legenda,origem) {
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Falha ao gerar PNG de serviços.')),'image/png'));
 }
 
-function rotuloOrigensImagem(registros){const xs=[...new Set((registros||[]).map(r=>r.grupoOrigem||r.origem).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));return xs.length?xs.join(' · '):'Origem não identificada';}
+function rotuloOrigensImagem(registros){
+  const canonicas=['CTCE BELÉM','CTCE MARABÁ','CLI BELÉM'];
+  const normalizadas=new Map(canonicas.map(nome=>[normalizar(nome),nome]));
+  const encontrados=new Set();
+  for(const r of (registros||[])){
+    // Considera os dois campos: grupoOrigem pode estar preenchido com uma
+    // classificação anterior, enquanto origem preserva a unidade do CSV.
+    for(const valor of [r.origem,r.grupoOrigem]){
+      const bruto=String(valor||'').trim();
+      if(!bruto)continue;
+      const chave=normalizar(bruto);
+      if(normalizadas.has(chave))encontrados.add(normalizadas.get(chave));
+      else if(chave!=='OUTROS')encontrados.add(bruto.toLocaleUpperCase('pt-BR'));
+    }
+  }
+  const xs=canonicas.filter(nome=>encontrados.has(nome));
+  const extras=[...encontrados].filter(nome=>!canonicas.includes(nome)).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  return [...xs,...extras].join(' · ')||'Origem não identificada';
+}
 function rotuloFiltroImagem(id, registros, propriedade, todos){
   const sel=el(id);
   if(sel&&sel.value){const opt=sel.selectedOptions&&sel.selectedOptions[0];return (opt&&opt.textContent||sel.value).trim();}
